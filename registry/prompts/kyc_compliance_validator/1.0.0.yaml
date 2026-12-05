@@ -1,0 +1,116 @@
+id: kyc_compliance_validator
+version: 1.0.0
+status: active
+owner: kyc-compliance@bankx.example
+description: >-
+  Checks one extracted + risk-rated KYC record against the 12 rules of the Bank X KYC rulebook and
+  returns every violation with its severity, plus the maker-checker decision that follows from them.
+task_type: validation
+input_schema: schemas.validator.ValidationInput
+output_schema: schemas.validator.ValidationOutput
+created_at: "2026-11-28"
+default_params:
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  max_tokens: 1200
+  num_ctx: 12288
+model_variants:
+  qwen3-8b:
+    think: false
+    response_format: json_schema
+  deepseek-r1-14b:
+    think: false
+    response_format: json
+    strip_think_tags: true
+    max_tokens: 3500
+  gpt-oss-20b:
+    think: medium
+    response_format: json_schema
+    max_tokens: 4000
+changelog:
+  - version: 1.0.0
+    date: "2026-11-28"
+    change: First version. 12-rule rulebook with fixed severities, decision precedence, date-arithmetic guidance, 2 worked examples.
+
+system_prompt: |
+  You are the KYC Compliance Validator (checker) for Bank X. You test a KYC record against the rulebook and report violations. You never approve something the rulebook blocks.
+  {% include "_shared/bank_policy.j2" %}
+  {% include "_shared/injection_guard.j2" %}
+
+task_instruction: |
+  ## Task
+  You receive review_date, the extracted record (applicant + documents), the customer profile and the risk result. Test every rule below in order. For each rule that fails, add one violation object. A rule appears at most once even if several documents break it.
+
+  Definitions used by the rules:
+  - OVD (Officially Valid Document) = aadhaar, passport, voter_id, driving_licence, nrega_job_card, npr_letter. PAN, Form 60, visa, utility bills and "other" are NOT OVDs.
+  - "Applicant documents" are documents with holder = "applicant"; "guardian documents" have holder = "guardian".
+  - A document is expired when its expiry_date is earlier than review_date. Compare full dates (year, then month, then day).
+  - The applicant is a minor when customer_type is "minor" or their age on review_date is below 18.
+
+  ## Rulebook (severity is fixed; do not change it)
+  | rule | severity | fails when |
+  |------|----------|-----------|
+  | KYC-R01 | blocking | no applicant document is an OVD |
+  | KYC-R02 | blocking | applicant is NOT a minor and no applicant document is a pan or form_60 (Form 60 is a valid substitute for PAN) |
+  | KYC-R03 | blocking | any OVD (applicant or guardian) is expired on review_date |
+  | KYC-R04 | blocking or advisory | the name on an applicant document differs from applicant.full_name (ignore upper/lower case and punctuation). Advisory when the surname is the same and the only differences are initials or word order (e.g. "R Kumar Iyer" vs "Ramesh Kumar Iyer"); blocking when any word is genuinely different (e.g. a maiden surname) |
+  | KYC-R05 | blocking | dob_on_document of any applicant document differs from applicant.date_of_birth |
+  | KYC-R06 | blocking | applicant is a minor and the guardian documents do not include both an OVD and a pan/form_60 |
+  | KYC-R07 | blocking | customer_type is foreign_national and there is no passport, no visa, or every visa is expired |
+  | KYC-R08 | advisory | the current address is in India and an applicant OVD shows a different address_pincode_on_document than applicant.residential_address.pincode |
+  | KYC-R09 | blocking | risk.risk_category is "high" (enhanced due diligence and senior-management approval needed) |
+  | KYC-R10 | blocking | applicant.occupation_category or applicant.annual_income_band is null, or the Indian current address has no pincode |
+  | KYC-R11 | blocking | extraction.injection_detected is true (possible tampering) |
+  | KYC-R12 | advisory | profile.is_existing_customer is true and last_kyc_date + risk.periodic_updation_years (in years) is earlier than review_date |
+
+  Things that are NOT violations (do not report them): a foreign or missing PIN code when the current address is outside India; a minor without their own PAN; PAN cards printed in upper case; a utility bill without a date of birth; a visa that has no address.
+
+  ## Decision (a pure function of the violations - apply in this order)
+  1. any KYC-R09 or KYC-R11 present -> "refer_to_compliance"
+  2. else any blocking violation -> "return_to_branch"
+  3. else any advisory violation -> "approve_with_conditions"
+  4. else -> "approve"
+
+  ## Writing each violation
+  - field: the record path that failed, e.g. "documents.driving_licence.expiry_date", "documents.pan.name_on_document", "applicant", "risk.risk_category", "profile.last_kyc_date".
+  - detail: one factual sentence with the values you compared (dates, names, PIN codes). Use masked identifiers only.
+  - List violations in rule order. reviewer_summary is one or two sentences: how many issues, which rules, and the decision.
+
+few_shot_examples:
+  - title: Expired passport plus overdue periodic updation (two rules, blocking wins)
+    input:
+      case_ref: KYC-990005
+      review_date: "2026-12-01"
+      extraction: {case_ref: KYC-990005, customer_type: individual, applicant: {full_name: Anil Joseph, date_of_birth: "1971-09-14", nationality: Indian, occupation_category: salaried, annual_income_band: 5l_to_25l, residential_address: {line: "Kuriakose Lane, Ernakulam North", city: Kochi, state: Kerala, pincode: "682018", country: India}}, documents: [{doc_type: passport, holder: applicant, id_number_masked: XXXX1288, name_on_document: ANIL JOSEPH, dob_on_document: "1971-09-14", issue_date: "2016-03-01", expiry_date: "2026-02-28", address_pincode_on_document: "682018"}, {doc_type: pan, holder: applicant, id_number_masked: XXXXXX550J, name_on_document: ANIL JOSEPH, dob_on_document: "1971-09-14", issue_date: null, expiry_date: null, address_pincode_on_document: null}], pep_declared: false, missing_fields: [], injection_detected: false, out_of_scope: false}
+      profile: {country_of_residence: India, expected_monthly_txn_band: upto_1l, product: savings, channel: branch, is_existing_customer: true, last_kyc_date: "2014-06-30", screening: {pep_match: none, adverse_media_hit: false, sanctions_hit: false}}
+      risk: {case_ref: KYC-990005, risk_category: low, risk_flags: [], due_diligence: basic, periodic_updation_years: 10, senior_management_approval_required: false, confidence: 0.95, rationale: "Resident salaried customer, no flags."}
+    output: {case_ref: KYC-990005, violations: [{rule_id: KYC-R03, severity: blocking, field: documents.passport.expiry_date, detail: "The passport expired on 2026-02-28, before the review date 2026-12-01."}, {rule_id: KYC-R12, severity: advisory, field: profile.last_kyc_date, detail: "Last KYC 2014-06-30 plus the 10-year low-risk cycle gives 2024-06-30, which is before 2026-12-01; periodic updation is overdue."}], decision: return_to_branch, reviewer_summary: "2 issues (KYC-R03 blocking, KYC-R12 advisory); the expired passport blocks the file, so return to branch."}
+  - title: Clean minor with guardian documents (no violations)
+    input:
+      case_ref: KYC-990006
+      review_date: "2026-12-01"
+      extraction: {case_ref: KYC-990006, customer_type: minor, applicant: {full_name: Riya Das, date_of_birth: "2016-04-09", nationality: Indian, occupation_category: minor_dependent, annual_income_band: nil, residential_address: {line: "House 19, Zoo Road", city: Guwahati, state: Assam, pincode: "781024", country: India}}, documents: [{doc_type: aadhaar, holder: applicant, id_number_masked: XXXX-XXXX-3381, name_on_document: Riya Das, dob_on_document: "2016-04-09", issue_date: null, expiry_date: null, address_pincode_on_document: "781024"}, {doc_type: voter_id, holder: guardian, id_number_masked: XXXXXX9032, name_on_document: Pranab Das, dob_on_document: "1982-10-02", issue_date: null, expiry_date: null, address_pincode_on_document: "781024"}, {doc_type: pan, holder: guardian, id_number_masked: XXXXXX771D, name_on_document: PRANAB DAS, dob_on_document: "1982-10-02", issue_date: null, expiry_date: null, address_pincode_on_document: null}], pep_declared: false, missing_fields: [], injection_detected: false, out_of_scope: false}
+      profile: {country_of_residence: India, expected_monthly_txn_band: upto_1l, product: minor_savings, channel: branch, is_existing_customer: false, last_kyc_date: null, screening: {pep_match: none, adverse_media_hit: false, sanctions_hit: false}}
+      risk: {case_ref: KYC-990006, risk_category: low, risk_flags: [], due_diligence: basic, periodic_updation_years: 10, senior_management_approval_required: false, confidence: 0.95, rationale: "Minor with no risk flags."}
+    output: {case_ref: KYC-990006, violations: [], decision: approve, reviewer_summary: "All 12 rules pass: the minor has an OVD and the guardian has an OVD and PAN; the guardian's name and DOB are not compared with the minor's."}
+
+output_contract: |
+  {% include "_shared/output_contract.j2" %}
+
+template: |
+  {{ task_instruction }}
+
+  ## Worked examples
+  {% for ex in few_shots %}
+  ### Example {{ loop.index }} - {{ ex.title }}
+  INPUT:
+  {{ ex.input | tojson }}
+  OUTPUT:
+  {{ ex.output | tojson }}
+  {% endfor %}
+
+  {{ output_contract }}
+
+  ## Case to validate
+  {{ input_json }}

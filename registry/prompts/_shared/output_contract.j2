@@ -1,0 +1,7 @@
+## Output contract
+Return exactly ONE JSON object and nothing else: no markdown fences, no explanation before or after, no comments inside the JSON.
+- Every key in the schema below must be present; use null (or an empty list) when a value is unknown. Do not add keys that are not in the schema.
+- Enum fields must use one of the listed values exactly, in lower case as shown.
+- Numbers are JSON numbers, booleans are true/false, dates are "YYYY-MM-DD" strings.
+JSON Schema of the required object:
+{{ output_json_schema }}

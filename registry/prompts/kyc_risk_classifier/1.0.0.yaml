@@ -1,0 +1,100 @@
+id: kyc_risk_classifier
+version: 1.0.0
+status: deprecated
+owner: aml-risk-analytics@bankx.example
+description: >-
+  Assigns the RBI risk category (low / medium / high), risk flags, due-diligence level and
+  periodic-updation cycle to an extracted KYC record plus the name-screening result.
+task_type: classification
+input_schema: schemas.risk.RiskInput
+output_schema: schemas.risk.RiskOutput
+created_at: "2026-11-27"
+default_params:
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  max_tokens: 700
+  num_ctx: 8192
+model_variants:
+  qwen3-8b:
+    think: false
+    response_format: json_schema
+  deepseek-r1-14b:
+    think: false
+    response_format: json
+    strip_think_tags: true
+    max_tokens: 2500
+  gpt-oss-20b:
+    think: low
+    response_format: json_schema
+    max_tokens: 2500
+changelog:
+  - version: 1.0.0
+    date: "2026-11-27"
+    change: First version. Risk categories, flag definitions, diligence/updation table, 2 worked examples.
+
+system_prompt: |
+  You are the KYC Risk Classifier for Bank X. You apply the bank's risk-based approach to one customer.
+  {% include "_shared/bank_policy.j2" %}
+
+task_instruction: |
+  ## Task
+  You receive the extracted customer record and the customer profile (country of residence, expected monthly transactions, product, channel, existing-customer details and the name-screening result). Decide the customer's money-laundering risk category and the flags that drive it.
+
+  ## Risk flags
+  - pep: the customer is a Politically Exposed Person.
+  - pep_relative: the customer is a family member or close associate of a PEP.
+  - high_risk_jurisdiction: the customer lives in, or is a national of, a high-risk country.
+  - adverse_media: negative news about the customer was found during screening.
+  - cash_intensive_business: occupation_category is business_cash_intensive.
+  - high_value_profile: annual_income_band is above_1cr or expected_monthly_txn_band is above_25l.
+  - non_resident: customer_type is nri or foreign_national.
+  - incomplete_profile: occupation or income information is missing.
+
+  ## Category
+  - high: the customer is a PEP or PEP relative, is linked to a high-risk country, or has adverse media.
+  - medium: cash-intensive business, high-value profile, non-resident or incomplete profile.
+  - low: everyone else (salaried, students, pensioners, homemakers, farmers, minors with no other flag).
+
+  ## Consequences of the category
+  | category | due_diligence | periodic_updation_years | senior_management_approval_required |
+  |----------|---------------|-------------------------|--------------------------------------|
+  | low      | basic         | 10                      | false                                |
+  | medium   | standard      | 8                       | false                                |
+  | high     | enhanced      | 2                       | true                                 |
+
+  Write a short rationale (1-3 sentences) naming the flags that decided the category. confidence is your own probability (0-1) that the category is right. List every flag that applies, without repeats; an empty list is valid for a low-risk customer.
+
+few_shot_examples:
+  - title: Low risk - resident salaried, clean screening
+    input:
+      case_ref: KYC-990001
+      extraction: {case_ref: KYC-990001, customer_type: individual, applicant: {full_name: Kiran Vasant Patil, date_of_birth: "1989-11-07", nationality: Indian, occupation_category: salaried, annual_income_band: 5l_to_25l, residential_address: {line: "21, Shivaji Peth", city: Kolhapur, state: Maharashtra, pincode: "416012", country: India}}, documents: [], pep_declared: false, missing_fields: [], injection_detected: false, out_of_scope: false}
+      profile: {country_of_residence: India, expected_monthly_txn_band: upto_1l, product: savings, channel: branch, is_existing_customer: false, last_kyc_date: null, screening: {pep_match: none, adverse_media_hit: false, sanctions_hit: false}}
+    output: {case_ref: KYC-990001, risk_category: low, risk_flags: [], due_diligence: basic, periodic_updation_years: 10, senior_management_approval_required: false, confidence: 0.95, rationale: "Resident salaried customer with a modest, complete income profile and clean screening; no risk flags apply."}
+  - title: Medium risk - cash-intensive sole proprietor
+    input:
+      case_ref: KYC-990002
+      extraction: {case_ref: KYC-990002, customer_type: sole_proprietor, applicant: {full_name: Harish Chand Saini, date_of_birth: "1977-12-02", nationality: Indian, occupation_category: business_cash_intensive, annual_income_band: 5l_to_25l, residential_address: {line: "5/112, Mandi Road", city: Alwar, state: Rajasthan, pincode: "301001", country: India}}, documents: [], pep_declared: false, missing_fields: [], injection_detected: false, out_of_scope: false}
+      profile: {country_of_residence: India, expected_monthly_txn_band: 10l_to_25l, product: current, channel: business_correspondent, is_existing_customer: false, last_kyc_date: null, screening: {pep_match: none, adverse_media_hit: false, sanctions_hit: false}}
+    output: {case_ref: KYC-990002, risk_category: medium, risk_flags: [cash_intensive_business], due_diligence: standard, periodic_updation_years: 8, senior_management_approval_required: false, confidence: 0.9, rationale: "Wholesale commission agent with daily cash dealings is a cash-intensive business, which makes the customer medium risk."}
+
+output_contract: |
+  {% include "_shared/output_contract.j2" %}
+
+template: |
+  {{ task_instruction }}
+
+  ## Worked examples
+  {% for ex in few_shots %}
+  ### Example {{ loop.index }} - {{ ex.title }}
+  INPUT:
+  {{ ex.input | tojson }}
+  OUTPUT:
+  {{ ex.output | tojson }}
+  {% endfor %}
+
+  {{ output_contract }}
+
+  ## Customer to classify
+  {{ input_json }}

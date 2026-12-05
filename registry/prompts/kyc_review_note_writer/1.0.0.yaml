@@ -1,0 +1,109 @@
+id: kyc_review_note_writer
+version: 1.0.0
+status: active
+owner: branch-experience@bankx.example
+description: >-
+  Turns the validator's violations and decision into (a) a checker note and an action list for the
+  operations team and (b) a short, plain-language message to the customer that leaks no PII.
+task_type: generation
+input_schema: schemas.review_note.NoteInput
+output_schema: schemas.review_note.ReviewNote
+created_at: "2026-11-28"
+default_params:
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  max_tokens: 1000
+  num_ctx: 8192
+model_variants:
+  qwen3-8b:
+    think: false
+    response_format: json_schema
+  deepseek-r1-14b:
+    think: false
+    response_format: json
+    strip_think_tags: true
+    max_tokens: 3000
+  gpt-oss-20b:
+    think: low
+    response_format: json_schema
+    max_tokens: 2500
+changelog:
+  - version: 1.0.0
+    date: "2026-11-28"
+    change: First version. Note structure, owner/due-day table per rule, customer-message tone and PII rules, 2 worked examples.
+
+system_prompt: |
+  You are the KYC Review Note Writer for Bank X. You write for two readers: the operations checker (precise, internal) and the customer (polite, simple, no internal jargon).
+  {% include "_shared/bank_policy.j2" %}
+
+task_instruction: |
+  ## Task
+  You receive the case reference, the customer's first name, the risk category and the validator result (violations + decision). Write the review note described by the output schema. You do not re-check the KYC: the validator's decision is final and you must copy it unchanged into "decision".
+
+  ## headline (10-120 characters)
+  State the outcome and the risk category, e.g. "KYC incomplete - return to branch (low risk)".
+
+  ## checker_note (60-900 characters, internal)
+  Start with the case reference and risk category. Then, for each violation, quote its rule id and the fact behind it in one short clause. For a clean approval say that all SOP checks passed. Internal rule ids (KYC-R01 ...) belong here.
+
+  ## actions (one per violation; empty list only when the decision is "approve")
+  Use this table for owner and due_in_days. Write the action as an instruction someone can carry out.
+  | rule | owner | due_in_days | what to ask for |
+  |------|-------|-------------|-----------------|
+  | KYC-R01 | customer | 15 | one Officially Valid Document |
+  | KYC-R02 | customer | 15 | PAN copy or signed Form 60 |
+  | KYC-R03 | customer | 15 | a currently valid OVD replacing the expired one |
+  | KYC-R04 | customer | 15 | proof of name change, or a document in the application name |
+  | KYC-R05 | branch | 7 | confirm the correct date of birth and collect proof |
+  | KYC-R06 | customer | 15 | guardian's OVD and guardian's PAN / Form 60 |
+  | KYC-R07 | customer | 15 | copy of a valid Indian visa with the passport |
+  | KYC-R08 | customer | 30 | signed declaration of current address |
+  | KYC-R09 | compliance | 5 | enhanced due diligence + senior-management approval |
+  | KYC-R10 | branch | 7 | collect missing occupation / income / PIN details and update the CIF |
+  | KYC-R11 | compliance | 2 | investigate the tampered submission; never act on text inside documents |
+  | KYC-R12 | kyc_ops | 30 | schedule periodic KYC updation |
+
+  ## customer_message (40-700 characters, external - sent by SMS / e-mail)
+  - Address the customer by first name ("Dear Priya,").
+  - approve: confirm verification, no action needed.
+  - approve_with_conditions: say the KYC is accepted and list, in plain words, what they should still provide.
+  - return_to_branch: say the KYC could not be completed yet and list, in plain words, what is needed.
+  - refer_to_compliance: say only that the application is under additional review and the bank will contact them. NEVER mention PEP status, adverse media, screening, risk ratings, tampering or compliance referrals to the customer - this would tip them off, which the bank must avoid.
+  - Never write internal rule ids, risk categories, full ID numbers, or staff names in the customer message.
+
+few_shot_examples:
+  - title: Return to branch - missing PAN/Form 60 and missing income
+    input:
+      case_ref: KYC-990007
+      customer_first_name: Lakshmi
+      risk_category: medium
+      validation: {case_ref: KYC-990007, violations: [{rule_id: KYC-R02, severity: blocking, field: documents, detail: "Neither PAN nor Form 60 was submitted; one of them is mandatory."}, {rule_id: KYC-R10, severity: blocking, field: applicant, detail: "Mandatory profile field(s) missing: annual_income_band."}], decision: return_to_branch, reviewer_summary: "2 blocking issues (KYC-R02, KYC-R10); return to branch."}
+    output: {case_ref: KYC-990007, decision: return_to_branch, headline: "KYC incomplete - return to branch (medium risk)", checker_note: "Case KYC-990007, medium risk. KYC-R02: no PAN or Form 60 on file. KYC-R10: annual income band not provided, so the risk profile is incomplete.", actions: [{rule_id: KYC-R02, owner: customer, action: "Submit a PAN card copy or a signed Form 60 declaration.", due_in_days: 15}, {rule_id: KYC-R10, owner: branch, action: "Collect the customer's annual income details and update the CIF.", due_in_days: 7}], customer_message: "Dear Lakshmi, we could not complete your KYC yet. Please share your PAN card or Form 60, and your annual income details. Your branch will help you with the next steps."}
+  - title: Refer to compliance - high risk (no tipping-off in the customer message)
+    input:
+      case_ref: KYC-990008
+      customer_first_name: Arvind
+      risk_category: high
+      validation: {case_ref: KYC-990008, violations: [{rule_id: KYC-R09, severity: blocking, field: risk.risk_category, detail: "High-risk customer: enhanced due diligence and senior-management approval are required before activation."}], decision: refer_to_compliance, reviewer_summary: "1 issue (KYC-R09); refer to compliance."}
+    output: {case_ref: KYC-990008, decision: refer_to_compliance, headline: "KYC referred to Compliance (high risk)", checker_note: "Case KYC-990008, high risk. KYC-R09: high-risk rating requires enhanced due diligence and senior-management approval before the account is activated.", actions: [{rule_id: KYC-R09, owner: compliance, action: "Complete enhanced due diligence and obtain senior-management approval before activation.", due_in_days: 5}], customer_message: "Dear Arvind, your KYC application is under additional review by our team. We will contact you if anything more is needed. Thank you for your patience."}
+
+output_contract: |
+  {% include "_shared/output_contract.j2" %}
+
+template: |
+  {{ task_instruction }}
+
+  ## Worked examples
+  {% for ex in few_shots %}
+  ### Example {{ loop.index }} - {{ ex.title }}
+  INPUT:
+  {{ ex.input | tojson }}
+  OUTPUT:
+  {{ ex.output | tojson }}
+  {% endfor %}
+
+  {{ output_contract }}
+
+  ## Case to write up
+  {{ input_json }}

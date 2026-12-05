@@ -1,0 +1,55 @@
+# Model catalogue. Every model is open-weight and served locally through Ollama, so no
+# customer data leaves the machine and the marginal API cost is zero.
+# The logical names (keys) are what prompt `model_variants` and `--model` refer to.
+provider_defaults:
+  provider: ollama (local)
+  base_url: http://localhost:11434
+  api: /api/chat
+  request_timeout_s: 600
+  hardware: Apple M3 Max (16-core CPU, 40-core GPU, Metal), 96 GB unified memory, macOS
+  cost_usd_per_1m_input_tokens: 0.0
+  cost_usd_per_1m_output_tokens: 0.0
+  cost_note: >-
+    Local inference has no per-token price. For comparison the report also prices the same token
+    counts at the hosted rate of an equivalent open-weight endpoint (reference_price_*), which is
+    what a migration to a managed provider would cost.
+
+models:
+  qwen3-8b:
+    family: Qwen (Alibaba)
+    ollama_tag: qwen3:8b
+    parameters: 8.2B dense
+    quantisation: Q4_K_M (GGUF)
+    licence: Apache-2.0
+    context_window: 40960
+    reasoning: hybrid - thinking switched off with think=false
+    tokenizer: Qwen/Qwen3-8B
+    reference_price_usd_per_1m: {input: 0.05, output: 0.25}
+
+  deepseek-r1-14b:
+    family: DeepSeek
+    ollama_tag: deepseek-r1:14b
+    parameters: 14.8B dense (R1 distilled into Qwen2.5-14B)
+    quantisation: Q4_K_M (GGUF)
+    licence: MIT
+    context_window: 131072
+    reasoning: always emits <think>...</think>; tags are stripped before parsing
+    tokenizer: deepseek-ai/DeepSeek-R1-Distill-Qwen-14B
+    reference_price_usd_per_1m: {input: 0.15, output: 0.15}
+
+  gpt-oss-20b:
+    family: OpenAI gpt-oss
+    ollama_tag: gpt-oss:20b
+    parameters: 21B MoE (3.6B active)
+    quantisation: MXFP4 (native release weights)
+    licence: Apache-2.0
+    context_window: 131072
+    reasoning: harmony format; reasoning effort set per prompt (low / medium)
+    tokenizer: tiktoken o200k_harmony (o200k_base)
+    reference_price_usd_per_1m: {input: 0.05, output: 0.20}
+
+judge:
+  # The note writer is also scored by an LLM judge. It must be an allowed open-weight model and is
+  # calibrated against human scores in eval/judge_calibration.jsonl before its numbers are used.
+  model: gpt-oss-20b
+  think: medium
