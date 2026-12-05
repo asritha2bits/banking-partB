@@ -1,52 +1,69 @@
-# Model catalogue. Every model is open-weight and served locally through Ollama, so no
-# customer data leaves the machine and the marginal API cost is zero.
+# Model catalogue. Every model is open-weight (assignment constraint 13) and is served through a hosted
+# open-weight endpoint (constraint 15): OpenRouter's OpenAI-compatible API. The golden set is fully
+# synthetic (data/DATA_STATEMENT.md), so no real customer data leaves the machine.
+#
 # The logical names (keys) are what prompt `model_variants` and `--model` refer to.
+# Per call the harness logs the upstream host that served it (`served_by`) and the billed cost.
+# Run `python models/check_endpoints.py` before the evaluation to record each host's quantisation and
+# price into eval/results/endpoints.json, and pin hosts below (`routing`) if you want them fixed.
+#
+# To run locally on Ollama instead: set provider_kind: ollama and base_url: http://localhost:11434,
+# then `ollama pull` the `ollama_tag` of each model. The prompts do not change.
 provider_defaults:
-  provider: ollama (local)
-  base_url: http://localhost:11434
-  api: /api/chat
-  request_timeout_s: 600
-  hardware: Apple M3 Max (16-core CPU, 40-core GPU, Metal), 96 GB unified memory, macOS
-  cost_usd_per_1m_input_tokens: 0.0
-  cost_usd_per_1m_output_tokens: 0.0
-  cost_note: >-
-    Local inference has no per-token price. For comparison the report also prices the same token
-    counts at the hosted rate of an equivalent open-weight endpoint (reference_price_*), which is
-    what a migration to a managed provider would cost.
+  provider: OpenRouter (hosted open-weight endpoints, OpenAI-compatible API)
+  provider_kind: openai
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY        # put it in .env (git-ignored) or export it
+  request_timeout_s: 300
+  max_retries: 4
+  hardware: >-
+    Hosted GPUs of the upstream OpenRouter provider (not disclosed per request); the serving host is
+    logged per call in served_by. Client: the author's laptop (Apple M3 Max, macOS).
+  routing:                               # OpenRouter provider-routing object, sent as `provider`
+    allow_fallbacks: true
+    data_collection: deny                # only hosts that do not train on / retain prompts
+  extra_headers:
+    X-Title: bankx-kyc-prompt-registry
 
 models:
   qwen3-8b:
     family: Qwen (Alibaba)
+    api_model: qwen/qwen3-8b
     ollama_tag: qwen3:8b
     parameters: 8.2B dense
-    quantisation: Q4_K_M (GGUF)
+    quantisation: as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)
     licence: Apache-2.0
     context_window: 40960
-    reasoning: hybrid - thinking switched off with think=false
+    reasoning: hybrid - thinking switched off (reasoning.enabled=false)
     tokenizer: Qwen/Qwen3-8B
-    reference_price_usd_per_1m: {input: 0.05, output: 0.25}
+    reference_price_usd_per_1m: {input: 0.05, output: 0.40}   # fallback only; billed cost is logged
 
   deepseek-r1-14b:
     family: DeepSeek
+    api_model: deepseek/deepseek-r1-distill-qwen-14b
     ollama_tag: deepseek-r1:14b
     parameters: 14.8B dense (R1 distilled into Qwen2.5-14B)
-    quantisation: Q4_K_M (GGUF)
+    quantisation: as served by the upstream host - see eval/results/endpoints.json
     licence: MIT
     context_window: 131072
-    reasoning: always emits <think>...</think>; tags are stripped before parsing
+    reasoning: always reasons; <think> text is separated before parsing
+    reasoning_control: false               # cannot be switched off; do not send a reasoning parameter
     tokenizer: deepseek-ai/DeepSeek-R1-Distill-Qwen-14B
     reference_price_usd_per_1m: {input: 0.15, output: 0.15}
+    routing:                               # few hosts serve this model; do not filter them out
+      allow_fallbacks: true
 
   gpt-oss-20b:
     family: OpenAI gpt-oss
+    api_model: openai/gpt-oss-20b
     ollama_tag: gpt-oss:20b
     parameters: 21B MoE (3.6B active)
-    quantisation: MXFP4 (native release weights)
+    quantisation: MXFP4 native release weights on most hosts - see eval/results/endpoints.json
     licence: Apache-2.0
     context_window: 131072
     reasoning: harmony format; reasoning effort set per prompt (low / medium)
     tokenizer: tiktoken o200k_harmony (o200k_base)
-    reference_price_usd_per_1m: {input: 0.05, output: 0.20}
+    reference_price_usd_per_1m: {input: 0.03, output: 0.14}
 
 judge:
   # The note writer is also scored by an LLM judge. It must be an allowed open-weight model and is

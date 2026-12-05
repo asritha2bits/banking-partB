@@ -1,4 +1,4 @@
-"""Evaluation harness: one command per (model, prompt version), fully local and reproducible.
+"""Evaluation harness: one command per (model, prompt version), reproducible.
 
     python eval/evaluate.py --model qwen3-8b --prompt kyc_risk_classifier --prompt-version 1.1.0
     python eval/evaluate.py --model all --prompt all              # every stage, every model, latest versions
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from pydantic import ValidationError  # noqa: E402
 
 from eval import metrics  # noqa: E402
-from eval.llm_client import OllamaClient, load_config  # noqa: E402
+from eval.llm_client import load_config, make_client  # noqa: E402
 from registry import PromptRegistry  # noqa: E402
 
 STAGES = ("kyc_document_extractor", "kyc_risk_classifier", "kyc_compliance_validator", "kyc_review_note_writer")
@@ -104,7 +104,7 @@ def salvage(text: str) -> str:
     return text[i:j + 1] if i != -1 and j > i else text
 
 
-def run_case(stage: str, case: dict, reg: PromptRegistry, client: OllamaClient, version: str,
+def run_case(stage: str, case: dict, reg: PromptRegistry, client, version: str,
              model_name: str) -> dict[str, Any]:
     rp = reg.render(stage, stage_input(stage, case), version=version, model=model_name)
     schema = rp.output_model.model_json_schema()
@@ -112,6 +112,9 @@ def run_case(stage: str, case: dict, reg: PromptRegistry, client: OllamaClient, 
     res = client.chat(rp.messages, rp.params, rp.variant, schema)
     first = check(res.text, rp.output_model)
     tokens_in, tokens_out, latency = res.prompt_tokens, res.completion_tokens, res.latency_s
+    cost = res.cost_usd
+    served_by = [res.served_by] if res.served_by else []
+    thinking_chars = len(res.thinking or "")
     repair: dict[str, Any] = {"attempted": False, "method": None, "success": False}
     final = first
     raw_texts = [res.text]
@@ -132,6 +135,10 @@ def run_case(stage: str, case: dict, reg: PromptRegistry, client: OllamaClient, 
             tokens_in += res2.prompt_tokens
             tokens_out += res2.completion_tokens
             latency += res2.latency_s
+            if res2.cost_usd is not None:
+                cost = (cost or 0.0) + res2.cost_usd
+            if res2.served_by:
+                served_by.append(res2.served_by)
             r2 = check(salvage(res2.text), rp.output_model)
             repair.update(method="reprompt_with_errors", success=r2["valid"])
             final = r2 if r2["valid"] else s
@@ -143,6 +150,7 @@ def run_case(stage: str, case: dict, reg: PromptRegistry, client: OllamaClient, 
         "first_pass": {k: first[k] for k in ("json_ok", "valid", "rule_violations", "errors")},
         "repair": repair, "final_valid": final["valid"], "final_rule_violations": final["rule_violations"],
         "output": final["parsed"], "raw_text": raw_texts, "tokens_in": tokens_in, "tokens_out": tokens_out,
+        "cost_usd": cost, "served_by": served_by, "thinking_chars": thinking_chars,
         "latency_s": round(latency, 3), "wall_s": round(time.perf_counter() - t0, 3), "score": sc,
         "correct": bool(correct),
     }
@@ -160,7 +168,7 @@ def git_commit() -> str:
 
 def evaluate(model_name: str, stage: str, version: str, cases: list[dict], reg: PromptRegistry,
              cfg: dict, run_dir: Path) -> dict[str, Any]:
-    client = OllamaClient(model_name, cfg)
+    client = make_client(model_name, cfg)
     resolved = reg.resolve_version(stage, version)
     out_path = run_dir / f"{stage}@{resolved}__{model_name}.jsonl"
     rows = []
@@ -183,12 +191,15 @@ def evaluate(model_name: str, stage: str, version: str, cases: list[dict], reg: 
                   f"{row['latency_s']:.1f}s", flush=True)
     summ = metrics.summarise(stage, rows)
     price = cfg["models"][model_name].get("reference_price_usd_per_1m", {"input": 0, "output": 0})
-    summ["cost_usd_local"] = 0.0
+    billed = [r.get("cost_usd") for r in rows if r.get("cost_usd") is not None]
+    summ["cost_usd_billed"] = round(sum(billed), 6) if billed else None
+    summ["cost_usd_billed_per_1k_cases"] = round(sum(billed) / len(billed) * 1000, 4) if billed else None
+    summ["served_by"] = ",".join(sorted({h for r in rows for h in r.get("served_by", [])}))
     summ["cost_usd_reference_hosted"] = round(summ["tokens_in"] / 1e6 * price["input"]
                                               + summ["tokens_out"] / 1e6 * price["output"], 6)
     summ["cost_usd_per_1k_cases_reference"] = round(summ["cost_usd_reference_hosted"] / len(rows) * 1000, 4)
     head = {"stage": stage, "prompt_version": resolved, "model": model_name,
-            "ollama_tag": cfg["models"][model_name]["ollama_tag"],
+            "api_model": cfg["models"][model_name].get("api_model") or cfg["models"][model_name].get("ollama_tag"),
             "quantisation": cfg["models"][model_name]["quantisation"],
             "prompt_hash": rows[0].get("prompt_hash", ""), "per_case_log": out_path.name}
     return {**head, **summ}

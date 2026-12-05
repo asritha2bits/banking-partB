@@ -28,8 +28,12 @@ Rebuild with `python data/build_golden_set.py` (deterministic; no randomness).
 - The bank, e-mail owners (`*@bankx.example`) and staff roles are fictional.
 
 ## Processing
-All inference runs locally through Ollama on the author's laptop (see `models/config.yaml`); no case
-text is sent to any hosted API. Evaluation logs in `eval/results/` contain only the synthetic data above.
+Inference runs on hosted open-weight endpoints through OpenRouter (see `models/config.yaml`), with
+routing restricted to hosts that do not retain or train on prompts (`data_collection: deny`) wherever
+a model has such a host. Only the synthetic cases above are sent; no real customer data is involved.
+In a real deployment the same registry would run on a self-hosted endpoint (Ollama/vLLM inside the
+bank's network), because real KYC documents must not leave the bank; switching back is a config change
+(`provider_kind: ollama`). Evaluation logs in `eval/results/` contain only the synthetic data above.
 
 ## Limitations
 24 cases are enough to expose systematic failures and compare models/prompt versions, but not to give
