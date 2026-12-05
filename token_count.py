@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -29,12 +30,19 @@ def load_tokenizers() -> dict[str, callable]:
     toks["gpt-oss-20b (o200k)"] = lambda s: len(enc.encode(s, disallowed_special=()))
     try:
         from tokenizers import Tokenizer
-        for label, repo in (("qwen3-8b", "Qwen/Qwen3-8B"),
-                            ("deepseek-r1-14b", "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B")):
-            t = Tokenizer.from_pretrained(repo)
+    except ImportError as e:
+        print(f"[warn] tokenizers package missing ({e}); reporting o200k only", file=sys.stderr)
+        return toks
+    # Offline option: put <repo with "/" replaced by "__">.json files in $TOKENIZER_DIR.
+    local_dir = Path(os.environ["TOKENIZER_DIR"]) if os.environ.get("TOKENIZER_DIR") else None
+    for label, repo in (("qwen3-8b", "Qwen/Qwen3-8B"),
+                        ("deepseek-r1-14b", "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B")):
+        try:
+            local = local_dir / f"{repo.replace('/', '__')}.json" if local_dir else None
+            t = Tokenizer.from_file(str(local)) if local and local.exists() else Tokenizer.from_pretrained(repo)
             toks[label] = (lambda tk: (lambda s: len(tk.encode(s).ids)))(t)
-    except Exception as e:  # noqa: BLE001 - offline: fall back to the tiktoken count only
-        print(f"[warn] HF tokenizers unavailable ({e}); reporting o200k only", file=sys.stderr)
+        except Exception as e:  # noqa: BLE001 - offline: skip this tokenizer, keep the others
+            print(f"[warn] tokenizer {repo} unavailable ({type(e).__name__}); skipped", file=sys.stderr)
     return toks
 
 

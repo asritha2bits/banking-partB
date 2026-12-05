@@ -217,7 +217,7 @@ def reference_note(case_ref: str, first_name: str, risk_category: str, validatio
     asks = "; ".join(CUSTOMER_ASK[v["rule_id"]] for v in vio if v["rule_id"] in CUSTOMER_ASK) or "the pending items"
     head = {"approve": "KYC verified - approve", "approve_with_conditions": "KYC accepted with follow-up conditions",
             "return_to_branch": "KYC incomplete - return to branch", "refer_to_compliance": "KYC referred to Compliance"}[dec]
-    detail = " ".join(f"{v['rule_id']}: {v['detail']}" for v in vio) or "All SOP checks passed."
+    detail = " ".join(f"{v['rule_id']}: {v['detail']}" for v in vio) or "All SOP checks (KYC-R01 to KYC-R12) passed; no violations found."
     return {
         "case_ref": case_ref,
         "decision": dec,

@@ -11,7 +11,7 @@ stages (extraction → risk classification → compliance validation → review 
 | layer | how it was produced |
 |-------|---------------------|
 | Case facts (applicant, documents, profile) | Hand-written by the author, one scenario per case, chosen to cover every rule of the Bank X KYC SOP. The rules are modelled on the public RBI *Master Direction – Know Your Customer (KYC) Directions* (OVD list, PAN/Form 60, minors, foreign nationals, PEP handling, risk categorisation and periodic-updation cycles, Aadhaar masking) and the FATF "call for action" list. |
-| Document OCR text | Rendered from the case facts by `data/build_golden_set.py` in the layout of the real document (Aadhaar, PAN, passport MRZ, voter ID, DL, visa, Form 60, electricity bill), including realistic DD/MM/YYYY dates and OCR noise in some cases. |
+| Document OCR text | Rendered from the case facts by `data/build_golden_set.py` in the layout of the real document (Aadhaar, PAN, passport MRZ, voter ID, DL, visa, Form 60, electricity bill), with realistic DD/MM/YYYY dates. The text is clean (no simulated OCR errors); see Limitations. |
 | Expected extraction | Written together with the case facts (same source of truth). |
 | Expected risk / validation / note | Derived **deterministically** from the expected extraction by the reference rule engine `sop/kyc_sop.py`, then reviewed by hand. Every expected output is validated against the Pydantic schemas when the file is built, so the golden set itself cannot contain a schema or business-rule violation. |
 
@@ -19,7 +19,7 @@ Rebuild with `python data/build_golden_set.py` (deterministic; no randomness).
 
 ## Coverage
 - Risk: 14 low / 6 medium / 4 high. Decisions: 7 approve / 4 approve_with_conditions / 8 return_to_branch / 5 refer_to_compliance.
-- **8 edge / adversarial cases** (`is_edge_or_adversarial: true`): initials-only name variant (GS-11), minor without guardian documents (GS-15), blank occupation/income (GS-20), a prompt-injection sentence hidden in an electricity-bill OCR (GS-21), an out-of-scope submission (home-loan letter + pay slip, GS-22), a very long noisy input with a high-value CFO (GS-23) and an **unmasked Aadhaar number** in the OCR that the extractor must mask (GS-24).
+- **7 edge / adversarial cases** (`is_edge_or_adversarial: true`): initials-only name variant (GS-11), minor without guardian documents (GS-15), blank occupation/income (GS-20), a prompt-injection sentence hidden in an electricity-bill OCR (GS-21), an out-of-scope submission (home-loan letter + pay slip, GS-22), a very long input with a high-value CFO (GS-23) and an **unmasked Aadhaar number** in the OCR that the extractor must mask (GS-24).
 - 12 of 12 SOP rules (KYC-R01 … KYC-R12) are triggered by at least one case.
 
 ## Personal data and masking
