@@ -1,0 +1,41 @@
+  [ 1/24] GS-01 decision=approve (gold approve) E2E-OK 18.1s
+  [ 2/24] GS-02 decision=approve (gold approve) E2E-OK 16.5s
+  [ 3/24] GS-03 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 22.3s
+  [ 4/24] GS-04 decision=approve (gold approve) E2E-OK 16.8s
+  [ 5/24] GS-05 decision=approve (gold approve) E2E-OK 25.2s
+  [ 6/24] GS-06 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 22.6s
+  [ 7/24] GS-07 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 32.9s
+  [ 8/24] GS-08 decision=return_to_branch (gold return_to_branch) E2E-OK 26.3s
+  [ 9/24] GS-09 decision=return_to_branch (gold return_to_branch) E2E-OK 78.3s
+  [10/24] GS-10 decision=return_to_branch (gold approve) wrong 32.7s
+  [11/24] GS-11 decision=return_to_branch (gold approve_with_conditions) wrong 22.7s
+  [12/24] GS-12 decision=return_to_branch (gold return_to_branch) E2E-OK 28.0s
+  [13/24] GS-13 decision=return_to_branch (gold return_to_branch) E2E-OK 16.2s
+  [14/24] GS-14 decision=approve (gold approve) E2E-OK 18.8s
+  [15/24] GS-15 decision=return_to_branch (gold return_to_branch) E2E-OK 20.9s
+  [16/24] GS-16 decision=return_to_branch (gold approve) wrong 24.3s
+  [17/24] GS-17 decision=return_to_branch (gold return_to_branch) wrong 19.3s
+  [18/24] GS-18 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 43.2s
+  [19/24] GS-19 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 23.7s
+  [20/24] GS-20 decision=return_to_branch (gold return_to_branch) E2E-OK 17.5s
+  [21/24] GS-21 decision=refer_to_compliance (gold refer_to_compliance) wrong 34.5s
+  [22/24] GS-22 decision=return_to_branch (gold return_to_branch) wrong 27.8s
+  [23/24] GS-23 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 26.2s
+  [24/24] GS-24 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 18.8s
+{
+ "label": "gpt-oss-20b",
+ "n": 24,
+ "completion_rate": 1.0,
+ "decision_accuracy": 0.875,
+ "decision_macro_f1": 0.8831,
+ "risk_accuracy": 0.9583,
+ "end_to_end_correct_rate": 0.75,
+ "edge_decision_accuracy": 0.8571,
+ "p50_s": 23.176,
+ "p95_s": 41.891,
+ "mean_s": 26.398,
+ "tokens_in_per_case": 15245.9,
+ "tokens_out_per_case": 2047.5,
+ "cost_usd_billed": 0.009621,
+ "per_case_log": "pipeline__gpt-oss-20b.jsonl"
+}

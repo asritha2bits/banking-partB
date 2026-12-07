@@ -1,0 +1,20 @@
+  [ 1/3] GS-22 decision=None (gold return_to_branch) stopped at kyc_document_extractor 81.5s
+  [ 2/3] GS-23 decision=approve (gold approve_with_conditions) wrong 67.0s
+  [ 3/3] GS-24 decision=approve (gold approve_with_conditions) stopped at kyc_review_note_writer 43.7s
+{
+ "label": "deepseek-r1",
+ "n": 3,
+ "completion_rate": 0.3333,
+ "decision_accuracy": 0.0,
+ "decision_macro_f1": 0.0,
+ "risk_accuracy": 0.6667,
+ "end_to_end_correct_rate": 0.0,
+ "edge_decision_accuracy": 0.0,
+ "p50_s": 67.011,
+ "p95_s": 80.057,
+ "mean_s": 64.069,
+ "tokens_in_per_case": 13617.0,
+ "tokens_out_per_case": 2400.3,
+ "cost_usd_billed": 0.035472,
+ "per_case_log": "pipeline__deepseek-r1.jsonl"
+}

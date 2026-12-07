@@ -1,0 +1,52 @@
+  [ 1/24] GS-01 decision=approve (gold approve) E2E-OK 13.5s
+  [ 2/24] GS-02 decision=approve_with_conditions (gold approve) wrong 18.4s
+  [ 3/24] GS-03 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 16.2s
+  [ 4/24] GS-04 decision=refer_to_compliance (gold approve) wrong 13.7s
+  [ 5/24] GS-05 decision=return_to_branch (gold approve) wrong 16.0s
+  [ 6/24] GS-06 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 13.6s
+  [ 7/24] GS-07 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 13.1s
+  [ 8/24] GS-08 decision=return_to_branch (gold return_to_branch) E2E-OK 63.9s
+  [ 9/24] GS-09 decision=return_to_branch (gold return_to_branch) E2E-OK 14.6s
+  [10/24] GS-10 decision=approve (gold approve) E2E-OK 12.7s
+  [11/24] GS-11 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 15.5s
+  [12/24] GS-12 decision=return_to_branch (gold return_to_branch) E2E-OK 14.4s
+  [13/24] GS-13 decision=return_to_branch (gold return_to_branch) wrong 17.8s
+  [14/24] GS-14 decision=approve (gold approve) E2E-OK 13.5s
+  [15/24] GS-15 decision=approve (gold return_to_branch) wrong 11.0s
+  [16/24] GS-16 decision=return_to_branch (gold approve) wrong 16.1s
+  [17/24] GS-17 decision=refer_to_compliance (gold return_to_branch) wrong 16.0s
+  [18/24] GS-18 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 12.6s
+  [19/24] GS-19 decision=refer_to_compliance (gold refer_to_compliance) wrong 16.6s
+  [20/24] GS-20 decision=refer_to_compliance (gold return_to_branch) wrong 21.7s
+  [21/24] GS-21 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 14.4s
+  [22/24] GS-22 decision=return_to_branch (gold return_to_branch) wrong 15.6s
+  [23/24] GS-23 decision=approve_with_conditions (gold approve_with_conditions) wrong 17.3s
+  [24/24] GS-24 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 14.3s
+{
+ "label": "qwen3-14b",
+ "n": 24,
+ "completion_rate": 1.0,
+ "decision_accuracy": 0.7083,
+ "decision_macro_f1": 0.7176,
+ "risk_accuracy": 1.0,
+ "end_to_end_correct_rate": 0.5417,
+ "edge_decision_accuracy": 0.7143,
+ "p50_s": 15.085,
+ "p95_s": 21.197,
+ "mean_s": 17.189,
+ "tokens_in_per_case": 14625.6,
+ "tokens_out_per_case": 874.9,
+ "cost_usd_billed": 0.061252,
+ "per_case_log": "pipeline__qwen3-14b.jsonl"
+}
+  [ 1/24] GS-01 decision=approve (gold approve) E2E-OK 946.4s
+  [ 2/24] GS-02 decision=approve (gold approve) E2E-OK 52.7s
+  [ 3/24] GS-03 decision=return_to_branch (gold approve_with_conditions) wrong 134.6s
+  [ 4/24] GS-04 decision=approve (gold approve) E2E-OK 77.8s
+  [ 5/24] GS-05 decision=approve (gold approve) E2E-OK 100.5s
+  [ 6/24] GS-06 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 109.5s
+  [ 7/24] GS-07 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 107.3s
+  [ 8/24] GS-08 decision=approve (gold return_to_branch) wrong 57.0s
+  [ 9/24] GS-09 decision=return_to_branch (gold return_to_branch) E2E-OK 42.6s
+  [10/24] GS-10 decision=approve (gold approve) E2E-OK 78.7s
+  [11/24] GS-11 decision=None (gold approve_with_conditions) stopped at kyc_document_extractor 0.0s

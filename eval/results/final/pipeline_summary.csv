@@ -1,0 +1,5 @@
+label,n,completion_rate,decision_accuracy,decision_macro_f1,risk_accuracy,end_to_end_correct_rate,edge_decision_accuracy,p50_s,p95_s,tokens_in_per_case,tokens_out_per_case,cost_usd_billed
+qwen3-14b,24,1.0,0.7083,0.7176,1.0,0.5417,0.7143,15.085,21.197,14625.6,874.9,0.061252
+deepseek-r1,24,0.875,0.7083,0.6953,0.9167,0.7083,0.4286,78.291,134.003,14592.7,3054.5,0.339635
+gpt-oss-20b,24,1.0,0.875,0.8831,0.9583,0.75,0.8571,23.176,41.891,15245.9,2047.5,0.009621
+mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b,24,1.0,0.875,0.8982,1.0,0.7917,1.0,24.281,36.461,14416.7,1970.8,0.028323

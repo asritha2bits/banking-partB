@@ -1,0 +1,23 @@
+  [ 1/6] GS-19 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 36.6s
+  [ 2/6] GS-20 decision=return_to_branch (gold return_to_branch) E2E-OK 23.5s
+  [ 3/6] GS-21 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 22.3s
+  [ 4/6] GS-22 decision=return_to_branch (gold return_to_branch) wrong 34.9s
+  [ 5/6] GS-23 decision=approve_with_conditions (gold approve_with_conditions) wrong 33.0s
+  [ 6/6] GS-24 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 20.6s
+{
+ "label": "mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b",
+ "n": 6,
+ "completion_rate": 1.0,
+ "decision_accuracy": 1.0,
+ "decision_macro_f1": 1.0,
+ "risk_accuracy": 1.0,
+ "end_to_end_correct_rate": 0.6667,
+ "edge_decision_accuracy": 1.0,
+ "p50_s": 28.247,
+ "p95_s": 36.157,
+ "mean_s": 28.471,
+ "tokens_in_per_case": 14546.2,
+ "tokens_out_per_case": 2063.0,
+ "cost_usd_billed": 0.006691,
+ "per_case_log": "pipeline__mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b.jsonl"
+}

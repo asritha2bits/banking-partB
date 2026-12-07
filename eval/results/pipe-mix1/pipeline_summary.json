@@ -1,0 +1,31 @@
+[
+ {
+  "label": "mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b",
+  "models": {
+   "kyc_document_extractor": "qwen3-14b",
+   "kyc_risk_classifier": "gpt-oss-20b",
+   "kyc_compliance_validator": "gpt-oss-20b",
+   "kyc_review_note_writer": "gpt-oss-20b"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 6,
+  "completion_rate": 1.0,
+  "decision_accuracy": 1.0,
+  "decision_macro_f1": 1.0,
+  "risk_accuracy": 1.0,
+  "end_to_end_correct_rate": 1.0,
+  "edge_decision_accuracy": 0.0,
+  "p50_s": 23.632,
+  "p95_s": 43.04,
+  "mean_s": 27.7,
+  "tokens_in_per_case": 14400.8,
+  "tokens_out_per_case": 2100.8,
+  "cost_usd_billed": 0.006512,
+  "per_case_log": "pipeline__mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b.jsonl"
+ }
+]

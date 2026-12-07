@@ -1,0 +1,31 @@
+[
+ {
+  "label": "gpt-oss-20b",
+  "models": {
+   "kyc_document_extractor": "gpt-oss-20b",
+   "kyc_risk_classifier": "gpt-oss-20b",
+   "kyc_compliance_validator": "gpt-oss-20b",
+   "kyc_review_note_writer": "gpt-oss-20b"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 24,
+  "completion_rate": 1.0,
+  "decision_accuracy": 0.875,
+  "decision_macro_f1": 0.8831,
+  "risk_accuracy": 0.9583,
+  "end_to_end_correct_rate": 0.75,
+  "edge_decision_accuracy": 0.8571,
+  "p50_s": 23.176,
+  "p95_s": 41.891,
+  "mean_s": 26.398,
+  "tokens_in_per_case": 15245.9,
+  "tokens_out_per_case": 2047.5,
+  "cost_usd_billed": 0.009621,
+  "per_case_log": "pipeline__gpt-oss-20b.jsonl"
+ }
+]

@@ -1,0 +1,118 @@
+[
+ {
+  "label": "qwen3-14b",
+  "models": {
+   "kyc_document_extractor": "qwen3-14b",
+   "kyc_risk_classifier": "qwen3-14b",
+   "kyc_compliance_validator": "qwen3-14b",
+   "kyc_review_note_writer": "qwen3-14b"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 24,
+  "completion_rate": 1.0,
+  "decision_accuracy": 0.7083,
+  "decision_macro_f1": 0.7176,
+  "risk_accuracy": 1.0,
+  "end_to_end_correct_rate": 0.5417,
+  "edge_decision_accuracy": 0.7143,
+  "p50_s": 15.085,
+  "p95_s": 21.197,
+  "mean_s": 17.189,
+  "tokens_in_per_case": 14625.6,
+  "tokens_out_per_case": 874.9,
+  "cost_usd_billed": 0.061252,
+  "per_case_log": "pipeline__qwen3-14b.jsonl"
+ },
+ {
+  "label": "deepseek-r1",
+  "models": {
+   "kyc_document_extractor": "deepseek-r1",
+   "kyc_risk_classifier": "deepseek-r1",
+   "kyc_compliance_validator": "deepseek-r1",
+   "kyc_review_note_writer": "deepseek-r1"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 24,
+  "completion_rate": 0.875,
+  "decision_accuracy": 0.7083,
+  "decision_macro_f1": 0.6953,
+  "risk_accuracy": 0.9167,
+  "end_to_end_correct_rate": 0.7083,
+  "edge_decision_accuracy": 0.4286,
+  "p50_s": 78.291,
+  "p95_s": 134.003,
+  "mean_s": 112.635,
+  "tokens_in_per_case": 14592.7,
+  "tokens_out_per_case": 3054.5,
+  "cost_usd_billed": 0.339635,
+  "per_case_log": "pipeline__deepseek-r1.jsonl"
+ },
+ {
+  "label": "gpt-oss-20b",
+  "models": {
+   "kyc_document_extractor": "gpt-oss-20b",
+   "kyc_risk_classifier": "gpt-oss-20b",
+   "kyc_compliance_validator": "gpt-oss-20b",
+   "kyc_review_note_writer": "gpt-oss-20b"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 24,
+  "completion_rate": 1.0,
+  "decision_accuracy": 0.875,
+  "decision_macro_f1": 0.8831,
+  "risk_accuracy": 0.9583,
+  "end_to_end_correct_rate": 0.75,
+  "edge_decision_accuracy": 0.8571,
+  "p50_s": 23.176,
+  "p95_s": 41.891,
+  "mean_s": 26.398,
+  "tokens_in_per_case": 15245.9,
+  "tokens_out_per_case": 2047.5,
+  "cost_usd_billed": 0.009621,
+  "per_case_log": "pipeline__gpt-oss-20b.jsonl"
+ },
+ {
+  "label": "mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b",
+  "n": 24,
+  "completion_rate": 1.0,
+  "decision_accuracy": 0.875,
+  "decision_macro_f1": 0.8982,
+  "risk_accuracy": 1.0,
+  "end_to_end_correct_rate": 0.7917,
+  "edge_decision_accuracy": 1.0,
+  "p50_s": 24.281,
+  "p95_s": 36.461,
+  "mean_s": 26.718,
+  "tokens_in_per_case": 14416.7,
+  "tokens_out_per_case": 1970.8,
+  "cost_usd_billed": 0.028323,
+  "per_case_log": "pipeline__mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b.jsonl",
+  "models": {
+   "kyc_document_extractor": "qwen3-14b",
+   "kyc_risk_classifier": "gpt-oss-20b",
+   "kyc_compliance_validator": "gpt-oss-20b",
+   "kyc_review_note_writer": "gpt-oss-20b"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  }
+ }
+]

@@ -1,0 +1,27 @@
+
+$ evaluate.py --model all --prompt all --prompt-version latest --run-id final
+== kyc_document_extractor @ 1.0.0 on qwen2.5-3b (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 808.3s
+  [ 2/24] GS-02 ok  first_pass_valid=True 99.5s
+  [ 3/24] GS-03 ok  first_pass_valid=True 99.3s
+  [ 4/24] GS-04 BAD first_pass_valid=True 176.1s
+  [ 5/24] GS-05 BAD first_pass_valid=True 90.9s
+  [ 6/24] GS-06 ok  first_pass_valid=True 84.5s
+  [ 7/24] GS-07 ok  first_pass_valid=True 100.3s
+  [ 8/24] GS-08 ok  first_pass_valid=True 109.6s
+  [ 9/24] GS-09 BAD first_pass_valid=True 477.9s
+  [10/24] GS-10 BAD first_pass_valid=True 445.4s
+  [11/24] GS-11 ok  first_pass_valid=True 628.1s
+  [12/24] GS-12 ok  first_pass_valid=True 103.1s
+  [13/24] GS-13 ok  first_pass_valid=True 367.7s
+  [14/24] GS-14 BAD first_pass_valid=True 152.5s
+  [15/24] GS-15 BAD first_pass_valid=True 67.0s
+  [16/24] GS-16 BAD first_pass_valid=True 338.9s
+  [17/24] GS-17 BAD first_pass_valid=True 613.8s
+  [18/24] GS-18 BAD first_pass_valid=True 850.9s
+  [19/24] GS-19 ok  first_pass_valid=True 139.6s
+  [20/24] GS-20 ok  first_pass_valid=True 191.7s
+  [21/24] GS-21 INV first_pass_valid=False 0.0s
+  [22/24] GS-22 BAD first_pass_valid=True 602.3s
+  [23/24] GS-23 INV first_pass_valid=False 0.0s
+step failed (exit 1073807364): evaluate.py --model all --prompt all --prompt-version latest --run-id final

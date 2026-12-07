@@ -1,0 +1,20 @@
+  [ 1/3] GS-19 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 75.5s
+  [ 2/3] GS-20 decision=return_to_branch (gold return_to_branch) E2E-OK 85.3s
+  [ 3/3] GS-21 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 52.4s
+{
+ "label": "deepseek-r1",
+ "n": 3,
+ "completion_rate": 1.0,
+ "decision_accuracy": 1.0,
+ "decision_macro_f1": 1.0,
+ "risk_accuracy": 1.0,
+ "end_to_end_correct_rate": 1.0,
+ "edge_decision_accuracy": 1.0,
+ "p50_s": 75.518,
+ "p95_s": 84.293,
+ "mean_s": 71.074,
+ "tokens_in_per_case": 14471.7,
+ "tokens_out_per_case": 2595.3,
+ "cost_usd_billed": 0.038434,
+ "per_case_log": "pipeline__deepseek-r1.jsonl"
+}

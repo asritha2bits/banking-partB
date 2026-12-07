@@ -1,0 +1,31 @@
+[
+ {
+  "label": "deepseek-r1",
+  "models": {
+   "kyc_document_extractor": "deepseek-r1",
+   "kyc_risk_classifier": "deepseek-r1",
+   "kyc_compliance_validator": "deepseek-r1",
+   "kyc_review_note_writer": "deepseek-r1"
+  },
+  "versions": {
+   "kyc_document_extractor": "1.0.0",
+   "kyc_risk_classifier": "1.1.0",
+   "kyc_compliance_validator": "1.0.0",
+   "kyc_review_note_writer": "1.0.0"
+  },
+  "n": 4,
+  "completion_rate": 1.0,
+  "decision_accuracy": 1.0,
+  "decision_macro_f1": 1.0,
+  "risk_accuracy": 1.0,
+  "end_to_end_correct_rate": 1.0,
+  "edge_decision_accuracy": 1.0,
+  "p50_s": 89.804,
+  "p95_s": 124.93,
+  "mean_s": 96.447,
+  "tokens_in_per_case": 15607.0,
+  "tokens_out_per_case": 4032.0,
+  "cost_usd_billed": 0.066499,
+  "per_case_log": "pipeline__deepseek-r1.jsonl"
+ }
+]

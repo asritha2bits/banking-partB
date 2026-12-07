@@ -1,0 +1,21 @@
+  [ 1/4] GS-15 decision=approve (gold return_to_branch) wrong 38.0s
+  [ 2/4] GS-16 decision=approve (gold approve) E2E-OK 114.0s
+  [ 3/4] GS-17 decision=return_to_branch (gold return_to_branch) E2E-OK 35.7s
+  [ 4/4] GS-18 decision=None (gold refer_to_compliance) stopped at kyc_document_extractor 17.1s
+{
+ "label": "deepseek-r1",
+ "n": 4,
+ "completion_rate": 0.75,
+ "decision_accuracy": 0.5,
+ "decision_macro_f1": 0.4445,
+ "risk_accuracy": 0.75,
+ "end_to_end_correct_rate": 0.5,
+ "edge_decision_accuracy": 0.0,
+ "p50_s": 36.847,
+ "p95_s": 102.559,
+ "mean_s": 51.189,
+ "tokens_in_per_case": 13170.5,
+ "tokens_out_per_case": 1924.8,
+ "cost_usd_billed": 0.04211,
+ "per_case_log": "pipeline__deepseek-r1.jsonl"
+}

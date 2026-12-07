@@ -1,0 +1,210 @@
+{
+ "checked_utc": "2026-12-06T17:49:28.667404+00:00",
+ "models": {
+  "qwen3-14b": {
+   "api_model": "qwen/qwen3-14b",
+   "endpoints": [
+    {
+     "host": "DeepInfra",
+     "quantisation": "fp8",
+     "usd_per_1m_in": 0.096,
+     "usd_per_1m_out": 0.192,
+     "context": 40960,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "DeepInfra",
+     "quantisation": "fp8",
+     "usd_per_1m_in": 0.12,
+     "usd_per_1m_out": 0.24,
+     "context": 40960,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "NextBit",
+     "quantisation": "int4",
+     "usd_per_1m_in": 0.17,
+     "usd_per_1m_out": 0.34,
+     "context": 40960,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "DeepInfra",
+     "quantisation": "fp8",
+     "usd_per_1m_in": 0.18,
+     "usd_per_1m_out": 0.36,
+     "context": 40960,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    }
+   ]
+  },
+  "deepseek-r1": {
+   "api_model": "deepseek/deepseek-r1-0528",
+   "endpoints": [
+    {
+     "host": "DeepInfra",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.4,
+     "usd_per_1m_out": 1.72,
+     "context": 163840,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "DeepInfra",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.5,
+     "usd_per_1m_out": 2.15,
+     "context": 163840,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "SiliconFlow",
+     "quantisation": "fp8",
+     "usd_per_1m_in": 0.5,
+     "usd_per_1m_out": 2.18,
+     "context": 163840,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": false
+    },
+    {
+     "host": "StreamLake",
+     "quantisation": "unknown",
+     "usd_per_1m_in": 0.571,
+     "usd_per_1m_out": 2.286,
+     "context": 128000,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": false
+    }
+   ]
+  },
+  "gpt-oss-20b": {
+   "api_model": "openai/gpt-oss-20b",
+   "endpoints": [
+    {
+     "host": "Darkbloom",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.017,
+     "usd_per_1m_out": 0.085,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "AkashML",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.018,
+     "usd_per_1m_out": 0.09,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "DeepInfra",
+     "quantisation": "bf16",
+     "usd_per_1m_in": 0.024,
+     "usd_per_1m_out": 0.112,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "CoreWeave",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.03,
+     "usd_per_1m_out": 0.13,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "DeepInfra",
+     "quantisation": "bf16",
+     "usd_per_1m_in": 0.03,
+     "usd_per_1m_out": 0.14,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "Parasail",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.03,
+     "usd_per_1m_out": 0.15,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "SiliconFlow",
+     "quantisation": "fp8",
+     "usd_per_1m_in": 0.04,
+     "usd_per_1m_out": 0.18,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": false
+    },
+    {
+     "host": "Amazon Bedrock",
+     "quantisation": "unknown",
+     "usd_per_1m_in": 0.07,
+     "usd_per_1m_out": 0.3,
+     "context": 131072,
+     "structured_outputs": false,
+     "reasoning": true,
+     "seed": false
+    },
+    {
+     "host": "Amazon Bedrock",
+     "quantisation": "unknown",
+     "usd_per_1m_in": 0.08,
+     "usd_per_1m_out": 0.35,
+     "context": 131072,
+     "structured_outputs": false,
+     "reasoning": true,
+     "seed": false
+    },
+    {
+     "host": "Groq",
+     "quantisation": "unknown",
+     "usd_per_1m_in": 0.17,
+     "usd_per_1m_out": 0.36,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    },
+    {
+     "host": "PrimeIntellect",
+     "quantisation": "fp4",
+     "usd_per_1m_in": 0.2,
+     "usd_per_1m_out": 0.3,
+     "context": 131072,
+     "structured_outputs": true,
+     "reasoning": true,
+     "seed": true
+    }
+   ]
+  }
+ }
+}

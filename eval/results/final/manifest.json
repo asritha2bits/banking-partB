@@ -1,0 +1,22 @@
+{
+ "run_id": "final",
+ "git_commit": "3ed1c84",
+ "started_utc": "2026-12-06T18:39:08.811670+00:00",
+ "hardware": "Hosted GPUs of the upstream OpenRouter provider (not disclosed per request); the serving host is logged per call in served_by. Client: the author's laptop (Apple M3 Max, macOS).",
+ "provider": "OpenRouter (hosted open-weight endpoints, OpenAI-compatible API)",
+ "python": "3.10.11",
+ "n_cases": 24,
+ "models": [
+  "qwen3-14b",
+  "deepseek-r1",
+  "gpt-oss-20b"
+ ],
+ "stages": [
+  "kyc_risk_classifier"
+ ],
+ "prompt_version_arg": "1.0.0",
+ "seed": 42,
+ "temperature": 0.0,
+ "resumed": true,
+ "finished_utc": "2026-12-06T18:45:40.302133+00:00"
+}

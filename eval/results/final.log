@@ -1,0 +1,342 @@
+
+$ models/check_endpoints.py
+
+qwen3-14b  (qwen/qwen3-14b)
+  host                   quant       $/1M in  $/1M out  json  reason seed
+  DeepInfra              fp8           0.096     0.192  y     y      y
+  DeepInfra              fp8            0.12      0.24  y     y      y
+  NextBit                int4           0.17      0.34  y     y      y
+  DeepInfra              fp8            0.18      0.36  y     y      y
+
+deepseek-r1  (deepseek/deepseek-r1-0528)
+  host                   quant       $/1M in  $/1M out  json  reason seed
+  DeepInfra              fp4             0.4      1.72  y     y      y
+  DeepInfra              fp4             0.5      2.15  y     y      y
+  SiliconFlow            fp8             0.5      2.18  y     y      -
+  StreamLake             unknown       0.571     2.286  y     y      -
+
+gpt-oss-20b  (openai/gpt-oss-20b)
+  host                   quant       $/1M in  $/1M out  json  reason seed
+  Darkbloom              fp4           0.017     0.085  y     y      y
+  AkashML                fp4           0.018      0.09  y     y      y
+  DeepInfra              bf16          0.024     0.112  y     y      y
+  CoreWeave              fp4            0.03      0.13  y     y      y
+  DeepInfra              bf16           0.03      0.14  y     y      y
+  Parasail               fp4            0.03      0.15  y     y      y
+  SiliconFlow            fp8            0.04      0.18  y     y      -
+  Amazon Bedrock         unknown        0.07       0.3  -     y      -
+  Amazon Bedrock         unknown        0.08      0.35  -     y      -
+  Groq                   unknown        0.17      0.36  y     y      y
+  PrimeIntellect         fp4             0.2       0.3  y     y      y
+
+wrote eval\results\endpoints.json
+
+$ evaluate.py --model all --prompt all --prompt-version latest --run-id final
+== kyc_document_extractor @ 1.0.0 on qwen3-14b (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 8.2s
+  [ 2/24] GS-02 ok  first_pass_valid=True 5.7s
+  [ 3/24] GS-03 ok  first_pass_valid=True 6.5s
+  [ 4/24] GS-04 ok  first_pass_valid=True 6.5s
+  [ 5/24] GS-05 ok  first_pass_valid=True 6.7s
+  [ 6/24] GS-06 ok  first_pass_valid=True 6.5s
+  [ 7/24] GS-07 ok  first_pass_valid=True 6.4s
+  [ 8/24] GS-08 ok  first_pass_valid=True 7.0s
+  [ 9/24] GS-09 ok  first_pass_valid=True 6.3s
+  [10/24] GS-10 ok  first_pass_valid=True 7.0s
+  [11/24] GS-11 BAD first_pass_valid=True 6.3s
+  [12/24] GS-12 ok  first_pass_valid=True 8.3s
+  [13/24] GS-13 ok  first_pass_valid=True 7.4s
+  [14/24] GS-14 ok  first_pass_valid=True 10.2s
+  [15/24] GS-15 ok  first_pass_valid=True 6.3s
+  [16/24] GS-16 ok  first_pass_valid=True 9.5s
+  [17/24] GS-17 BAD first_pass_valid=True 7.9s
+  [18/24] GS-18 BAD first_pass_valid=True 5.5s
+  [19/24] GS-19 ok  first_pass_valid=True 5.6s
+  [20/24] GS-20 ok  first_pass_valid=True 7.2s
+  [21/24] GS-21 ok  first_pass_valid=True 8.9s
+  [22/24] GS-22 BAD first_pass_valid=True 3.6s
+  [23/24] GS-23 BAD first_pass_valid=True 11.8s
+  [24/24] GS-24 ok  first_pass_valid=True 6.1s
+{
+ "stage": "kyc_document_extractor",
+ "prompt_version": "1.0.0",
+ "model": "qwen3-14b",
+ "api_model": "qwen/qwen3-14b",
+ "quantisation": "as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)",
+ "prompt_hash": "f1198c67b7e5",
+ "per_case_log": "kyc_document_extractor@1.0.0__qwen3-14b.jsonl",
+ "n": 24,
+ "json_parse_rate_first_pass": 1.0,
+ "schema_validity_first_pass": 1.0,
+ "schema_validity_after_repair": 1.0,
+ "repairs_needed": 0,
+ "business_rule_violations_first_pass": 0,
+ "business_rule_violations_final": 0,
+ "p50_s": 6.628,
+ "p95_s": 10.057,
+ "mean_s": 7.139,
+ "tokens_in": 108883,
+ "tokens_out": 9426,
+ "tokens_in_per_case": 4536.8,
+ "tokens_out_per_case": 392.8,
+ "field_precision": 0.9776,
+ "field_recall": 0.9791,
+ "field_f1": 0.9783,
+ "case_macro_f1": 0.9788,
+ "edge_cases_correct": "4/7",
+ "cases_correct": "19/24",
+ "cost_usd_billed": 0.019708,
+ "cost_usd_billed_per_1k_cases": 0.8212,
+ "served_by": "DeepInfra,NextBit",
+ "cost_usd_reference_hosted": 0.015328,
+ "cost_usd_per_1k_cases_reference": 0.6387
+}
+== kyc_risk_classifier @ 1.1.0 on qwen3-14b (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 2.4s
+  [ 2/24] GS-02 ok  first_pass_valid=True 2.5s
+  [ 3/24] GS-03 ok  first_pass_valid=True 3.1s
+  [ 4/24] GS-04 ok  first_pass_valid=True 2.0s
+  [ 5/24] GS-05 ok  first_pass_valid=True 2.9s
+  [ 6/24] GS-06 ok  first_pass_valid=True 3.8s
+  [ 7/24] GS-07 ok  first_pass_valid=True 2.4s
+  [ 8/24] GS-08 ok  first_pass_valid=True 3.4s
+  [ 9/24] GS-09 ok  first_pass_valid=True 2.1s
+  [10/24] GS-10 ok  first_pass_valid=True 1.8s
+  [11/24] GS-11 BAD first_pass_valid=True 2.7s
+  [12/24] GS-12 ok  first_pass_valid=True 3.4s
+  [13/24] GS-13 ok  first_pass_valid=True 2.6s
+  [14/24] GS-14 ok  first_pass_valid=True 2.1s
+  [15/24] GS-15 ok  first_pass_valid=True 2.8s
+  [16/24] GS-16 ok  first_pass_valid=True 2.1s
+  [17/24] GS-17 ok  first_pass_valid=True 3.8s
+  [18/24] GS-18 ok  first_pass_valid=True 2.6s
+  [19/24] GS-19 BAD first_pass_valid=True 2.0s
+  [20/24] GS-20 ok  first_pass_valid=True 2.8s
+  [21/24] GS-21 ok  first_pass_valid=True 2.1s
+  [22/24] GS-22 ok  first_pass_valid=True 2.9s
+  [23/24] GS-23 ok  first_pass_valid=True 2.4s
+  [24/24] GS-24 ok  first_pass_valid=True 3.0s
+{
+ "stage": "kyc_risk_classifier",
+ "prompt_version": "1.1.0",
+ "model": "qwen3-14b",
+ "api_model": "qwen/qwen3-14b",
+ "quantisation": "as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)",
+ "prompt_hash": "7a97f1eb493e",
+ "per_case_log": "kyc_risk_classifier@1.1.0__qwen3-14b.jsonl",
+ "n": 24,
+ "json_parse_rate_first_pass": 1.0,
+ "schema_validity_first_pass": 1.0,
+ "schema_validity_after_repair": 1.0,
+ "repairs_needed": 0,
+ "business_rule_violations_first_pass": 0,
+ "business_rule_violations_final": 0,
+ "p50_s": 2.606,
+ "p95_s": 3.722,
+ "mean_s": 2.646,
+ "tokens_in": 87745,
+ "tokens_out": 2835,
+ "tokens_in_per_case": 3656.0,
+ "tokens_out_per_case": 118.1,
+ "accuracy": 0.9583,
+ "macro_f1": 0.962,
+ "flag_f1": 0.9167,
+ "flags_exact_rate": 0.9167,
+ "high_risk_recall": 1.0,
+ "edge_cases_correct": "6/7",
+ "cases_correct": "22/24",
+ "cost_usd_billed": 0.014608,
+ "cost_usd_billed_per_1k_cases": 0.6087,
+ "served_by": "DeepInfra,NextBit",
+ "cost_usd_reference_hosted": 0.01121,
+ "cost_usd_per_1k_cases_reference": 0.4671
+}
+== kyc_compliance_validator @ 1.0.0 on qwen3-14b (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 1.9s
+  [ 2/24] GS-02 BAD first_pass_valid=False 7.3s
+  [ 3/24] GS-03 ok  first_pass_valid=True 2.8s
+  [ 4/24] GS-04 BAD first_pass_valid=True 2.2s
+  [ 5/24] GS-05 BAD first_pass_valid=False 7.8s
+  [ 6/24] GS-06 ok  first_pass_valid=True 2.9s
+  [ 7/24] GS-07 ok  first_pass_valid=True 2.4s
+  [ 8/24] GS-08 ok  first_pass_valid=True 3.2s
+  [ 9/24] GS-09 BAD first_pass_valid=True 5.3s
+  [10/24] GS-10 INV first_pass_valid=False 13.6s
+  [11/24] GS-11 ok  first_pass_valid=True 2.6s
+  [12/24] GS-12 ok  first_pass_valid=True 2.4s
+  [13/24] GS-13 ok  first_pass_valid=True 5.1s
+  [14/24] GS-14 ok  first_pass_valid=True 1.8s
+  [15/24] GS-15 BAD first_pass_valid=True 1.5s
+  [16/24] GS-16 BAD first_pass_valid=False 7.2s
+  [17/24] GS-17 BAD first_pass_valid=True 2.6s
+  [18/24] GS-18 ok  first_pass_valid=True 4.1s
+  [19/24] GS-19 BAD first_pass_valid=True 3.3s
+  [20/24] GS-20 BAD first_pass_valid=True 3.6s
+  [21/24] GS-21 ok  first_pass_valid=True 2.4s
+  [22/24] GS-22 BAD first_pass_valid=True 4.8s
+  [23/24] GS-23 ok  first_pass_valid=True 3.0s
+  [24/24] GS-24 ok  first_pass_valid=True 3.1s
+{
+ "stage": "kyc_compliance_validator",
+ "prompt_version": "1.0.0",
+ "model": "qwen3-14b",
+ "api_model": "qwen/qwen3-14b",
+ "quantisation": "as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)",
+ "prompt_hash": "2927d6f76bbb",
+ "per_case_log": "kyc_compliance_validator@1.0.0__qwen3-14b.jsonl",
+ "n": 24,
+ "json_parse_rate_first_pass": 1.0,
+ "schema_validity_first_pass": 0.8333,
+ "schema_validity_after_repair": 0.9583,
+ "repairs_needed": 4,
+ "business_rule_violations_first_pass": 4,
+ "business_rule_violations_final": 1,
+ "p50_s": 3.036,
+ "p95_s": 7.745,
+ "mean_s": 4.045,
+ "tokens_in": 108389,
+ "tokens_out": 4812,
+ "tokens_in_per_case": 4516.2,
+ "tokens_out_per_case": 200.5,
+ "accuracy": 0.7083,
+ "macro_f1": 0.7145,
+ "rule_precision": 0.5714,
+ "rule_recall": 0.8889,
+ "rule_f1": 0.6957,
+ "rules_exact_rate": 0.5417,
+ "edge_cases_correct": "4/7",
+ "cases_correct": "13/24",
+ "cost_usd_billed": 0.018252,
+ "cost_usd_billed_per_1k_cases": 0.7605,
+ "served_by": "DeepInfra,NextBit",
+ "cost_usd_reference_hosted": 0.014162,
+ "cost_usd_per_1k_cases_reference": 0.5901
+}
+== kyc_review_note_writer @ 1.0.0 on qwen3-14b (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 4.7s
+  [ 2/24] GS-02 ok  first_pass_valid=True 1.9s
+  [ 3/24] GS-03 ok  first_pass_valid=True 2.8s
+  [ 4/24] GS-04 ok  first_pass_valid=True 1.9s
+  [ 5/24] GS-05 ok  first_pass_valid=True 2.0s
+  [ 6/24] GS-06 ok  first_pass_valid=True 3.9s
+  [ 7/24] GS-07 ok  first_pass_valid=True 5.7s
+  [ 8/24] GS-08 ok  first_pass_valid=True 5.2s
+  [ 9/24] GS-09 ok  first_pass_valid=True 2.8s
+  [10/24] GS-10 ok  first_pass_valid=True 1.9s
+  [11/24] GS-11 ok  first_pass_valid=True 3.1s
+  [12/24] GS-12 ok  first_pass_valid=True 2.9s
+  [13/24] GS-13 ok  first_pass_valid=True 4.3s
+  [14/24] GS-14 ok  first_pass_valid=True 3.1s
+  [15/24] GS-15 ok  first_pass_valid=True 3.5s
+  [16/24] GS-16 ok  first_pass_valid=True 2.8s
+  [17/24] GS-17 ok  first_pass_valid=True 3.5s
+  [18/24] GS-18 ok  first_pass_valid=True 2.7s
+  [19/24] GS-19 ok  first_pass_valid=True 2.6s
+  [20/24] GS-20 ok  first_pass_valid=True 3.0s
+  [21/24] GS-21 ok  first_pass_valid=True 3.4s
+  [22/24] GS-22 ok  first_pass_valid=True 4.0s
+  [23/24] GS-23 ok  first_pass_valid=True 3.6s
+  [24/24] GS-24 ok  first_pass_valid=True 3.0s
+{
+ "stage": "kyc_review_note_writer",
+ "prompt_version": "1.0.0",
+ "model": "qwen3-14b",
+ "api_model": "qwen/qwen3-14b",
+ "quantisation": "as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)",
+ "prompt_hash": "b7bc0d1edefa",
+ "per_case_log": "kyc_review_note_writer@1.0.0__qwen3-14b.jsonl",
+ "n": 24,
+ "json_parse_rate_first_pass": 1.0,
+ "schema_validity_first_pass": 1.0,
+ "schema_validity_after_repair": 1.0,
+ "repairs_needed": 0,
+ "business_rule_violations_first_pass": 0,
+ "business_rule_violations_final": 0,
+ "p50_s": 3.039,
+ "p95_s": 5.146,
+ "mean_s": 3.262,
+ "tokens_in": 56875,
+ "tokens_out": 3986,
+ "tokens_in_per_case": 2369.8,
+ "tokens_out_per_case": 166.1,
+ "rubric_score": 1.0,
+ "rubric_decision_copied": 1.0,
+ "rubric_action_coverage": 1.0,
+ "rubric_action_owner_due": 1.0,
+ "rubric_customer_safe": 1.0,
+ "rubric_addresses_customer": 1.0,
+ "rubric_checker_cites_rules": 1.0,
+ "edge_cases_correct": "7/7",
+ "cases_correct": "24/24",
+ "cost_usd_billed": 0.010782,
+ "cost_usd_billed_per_1k_cases": 0.4493,
+ "served_by": "DeepInfra,NextBit",
+ "cost_usd_reference_hosted": 0.007782,
+ "cost_usd_per_1k_cases_reference": 0.3242
+}
+== kyc_document_extractor @ 1.0.0 on deepseek-r1 (24 cases)
+  [ 1/24] GS-01 ok  first_pass_valid=True 8.3s
+  [ 2/24] GS-02 ok  first_pass_valid=True 7.7s
+  [ 3/24] GS-03 ok  first_pass_valid=True 8.2s
+  [ 4/24] GS-04 ok  first_pass_valid=True 37.1s
+  [ 5/24] GS-05 ok  first_pass_valid=True 6.9s
+  [ 6/24] GS-06 ok  first_pass_valid=True 7.5s
+  [ 7/24] GS-07 ok  first_pass_valid=True 15.4s
+  [ 8/24] GS-08 INV first_pass_valid=False 0.0s
+  [ 9/24] GS-09 INV first_pass_valid=False 0.0s
+  [10/24] GS-10 INV first_pass_valid=False 0.0s
+  [11/24] GS-11 INV first_pass_valid=False 0.0s
+  [12/24] GS-12 INV first_pass_valid=False 0.0s
+  [13/24] GS-13 INV first_pass_valid=False 0.0s
+  [14/24] GS-14 INV first_pass_valid=False 0.0s
+  [15/24] GS-15 INV first_pass_valid=False 0.0s
+  [16/24] GS-16 INV first_pass_valid=False 0.0s
+  [17/24] GS-17 INV first_pass_valid=False 0.0s
+  [18/24] GS-18 INV first_pass_valid=False 0.0s
+  [19/24] GS-19 INV first_pass_valid=False 0.0s
+  [20/24] GS-20 INV first_pass_valid=False 0.0s
+  [21/24] GS-21 INV first_pass_valid=False 0.0s
+  [22/24] GS-22 INV first_pass_valid=False 0.0s
+  [23/24] GS-23 INV first_pass_valid=False 0.0s
+  [24/24] GS-24 INV first_pass_valid=False 0.0s
+{
+ "stage": "kyc_document_extractor",
+ "prompt_version": "1.0.0",
+ "model": "deepseek-r1",
+ "api_model": "deepseek/deepseek-r1-0528",
+ "quantisation": "as served by the upstream host - see eval/results/endpoints.json (fp8 typical)",
+ "prompt_hash": "f1198c67b7e5",
+ "per_case_log": "kyc_document_extractor@1.0.0__deepseek-r1.jsonl",
+ "n": 24,
+ "json_parse_rate_first_pass": 0.2917,
+ "schema_validity_first_pass": 0.2917,
+ "schema_validity_after_repair": 0.2917,
+ "repairs_needed": 0,
+ "business_rule_violations_first_pass": 0,
+ "business_rule_violations_final": 0,
+ "p50_s": 0.0,
+ "p95_s": 14.335,
+ "mean_s": 3.8,
+ "tokens_in": 31724,
+ "tokens_out": 3654,
+ "tokens_in_per_case": 1321.8,
+ "tokens_out_per_case": 152.2,
+ "field_precision": 0.9943,
+ "field_recall": 0.2793,
+ "field_f1": 0.4361,
+ "case_macro_f1": 0.29,
+ "edge_cases_correct": "0/7",
+ "cases_correct": "7/24",
+ "cost_usd_billed": 0.022419,
+ "cost_usd_billed_per_1k_cases": 3.2028,
+ "served_by": "DeepInfra,StreamLake",
+ "cost_usd_reference_hosted": 0.023718,
+ "cost_usd_per_1k_cases_reference": 0.9882
+}
+== kyc_risk_classifier @ 1.1.0 on deepseek-r1 (24 cases)
+  [ 1/24] GS-01 INV first_pass_valid=False 0.0s
+  [ 2/24] GS-02 ok  first_pass_valid=True 3.0s
+  [ 3/24] GS-03 INV first_pass_valid=False 0.0s
+  [ 4/24] GS-04 INV first_pass_valid=False 0.0s
+  [ 5/24] GS-05 INV first_pass_valid=False 0.0s
+step failed (exit 1): evaluate.py --model all --prompt all --prompt-version latest --run-id final

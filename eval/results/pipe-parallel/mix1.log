@@ -1,0 +1,23 @@
+  [ 1/6] GS-01 decision=approve (gold approve) E2E-OK 29.0s
+  [ 2/6] GS-02 decision=approve (gold approve) E2E-OK 22.6s
+  [ 3/6] GS-03 decision=approve_with_conditions (gold approve_with_conditions) E2E-OK 21.5s
+  [ 4/6] GS-04 decision=approve (gold approve) E2E-OK 20.7s
+  [ 5/6] GS-05 decision=approve (gold approve) E2E-OK 47.7s
+  [ 6/6] GS-06 decision=refer_to_compliance (gold refer_to_compliance) E2E-OK 24.7s
+{
+ "label": "mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b",
+ "n": 6,
+ "completion_rate": 1.0,
+ "decision_accuracy": 1.0,
+ "decision_macro_f1": 1.0,
+ "risk_accuracy": 1.0,
+ "end_to_end_correct_rate": 1.0,
+ "edge_decision_accuracy": 0.0,
+ "p50_s": 23.632,
+ "p95_s": 43.04,
+ "mean_s": 27.7,
+ "tokens_in_per_case": 14400.8,
+ "tokens_out_per_case": 2100.8,
+ "cost_usd_billed": 0.006512,
+ "per_case_log": "pipeline__mixed-qwen3-14b-gpt-oss-20b-gpt-oss-20b-gpt-oss-20b.jsonl"
+}
