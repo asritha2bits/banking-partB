@@ -1,0 +1,43 @@
+# LOCAL STAND-IN catalogue (not the assignment's model set).
+# Used because no OpenRouter key was available and the author's laptop (3.8 GB RAM, Intel UHD graphics,
+# i3-1115G4) cannot hold qwen3-8b / deepseek-r1-14b / gpt-oss-20b. These two small models were already
+# installed in Ollama. Results from this file are NOT results for the models in models/config.yaml and
+# must be reported as such.
+#
+# Select it with:  $env:MODELS_CONFIG = "models/config.local.yaml"
+provider_defaults:
+  provider: Local Ollama (stand-in models)
+  provider_kind: ollama
+  base_url: http://127.0.0.1:11434
+  request_timeout_s: 1800
+  hardware: >-
+    Author's laptop, CPU only: Intel Core i3-1115G4 (2 cores), 3.8 GB RAM, Intel UHD Graphics,
+    Windows 11, Ollama.
+
+models:
+  qwen2.5-3b:
+    family: Qwen (Alibaba)
+    ollama_tag: qwen2.5:3b
+    stand_in_for: qwen3-8b
+    variants_from: qwen3-8b          # uses that model's prompt variant (JSON-schema constrained output)
+    supports_thinking: false         # qwen2.5 has no thinking mode; the variant's `think` is not sent
+    parameters: 3.1B dense
+    quantisation: Q4_K_M (Ollama default tag)
+    licence: Qwen Research Licence
+    context_window: 32768
+    reference_price_usd_per_1m: {input: 0, output: 0}   # local; no billed cost
+
+  qwen2.5-1.5b:
+    family: Qwen (Alibaba)
+    ollama_tag: qwen2.5:1.5b
+    stand_in_for: qwen3-8b
+    variants_from: qwen3-8b
+    supports_thinking: false
+    parameters: 1.5B dense
+    quantisation: Q4_K_M (Ollama default tag)
+    licence: Apache-2.0
+    context_window: 32768
+    reference_price_usd_per_1m: {input: 0, output: 0}
+
+judge:
+  model: qwen2.5-3b

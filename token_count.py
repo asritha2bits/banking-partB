@@ -35,8 +35,8 @@ def load_tokenizers() -> dict[str, callable]:
         return toks
     # Offline option: put <repo with "/" replaced by "__">.json files in $TOKENIZER_DIR.
     local_dir = Path(os.environ["TOKENIZER_DIR"]) if os.environ.get("TOKENIZER_DIR") else None
-    for label, repo in (("qwen3-8b", "Qwen/Qwen3-8B"),
-                        ("deepseek-r1-14b", "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B")):
+    for label, repo in (("qwen3-14b", "Qwen/Qwen3-14B"),
+                        ("deepseek-r1", "deepseek-ai/DeepSeek-R1-0528")):
         try:
             local = local_dir / f"{repo.replace('/', '__')}.json" if local_dir else None
             t = Tokenizer.from_file(str(local)) if local and local.exists() else Tokenizer.from_pretrained(repo)

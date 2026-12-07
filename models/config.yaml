@@ -26,32 +26,32 @@ provider_defaults:
     X-Title: bankx-kyc-prompt-registry
 
 models:
-  qwen3-8b:
+  # Replaces qwen3-8b, which OpenRouter deprecated on 2026-10-09 (HTTP 404 on 2026-12-06).
+  qwen3-14b:
     family: Qwen (Alibaba)
-    api_model: qwen/qwen3-8b
-    ollama_tag: qwen3:8b
-    parameters: 8.2B dense
+    api_model: qwen/qwen3-14b
+    ollama_tag: qwen3:14b
+    parameters: 14.8B dense
     quantisation: as served by the upstream host - see eval/results/endpoints.json (bf16/fp8 typical)
     licence: Apache-2.0
     context_window: 40960
     reasoning: hybrid - thinking switched off (reasoning.enabled=false)
-    tokenizer: Qwen/Qwen3-8B
-    reference_price_usd_per_1m: {input: 0.05, output: 0.40}   # fallback only; billed cost is logged
+    tokenizer: Qwen/Qwen3-14B
+    reference_price_usd_per_1m: {input: 0.12, output: 0.24}   # fallback only; billed cost is logged
 
-  deepseek-r1-14b:
+  # Replaces deepseek-r1-14b (R1-Distill-Qwen-14B): no OpenRouter host serves it any more (2026-12-06).
+  deepseek-r1:
     family: DeepSeek
-    api_model: deepseek/deepseek-r1-distill-qwen-14b
-    ollama_tag: deepseek-r1:14b
-    parameters: 14.8B dense (R1 distilled into Qwen2.5-14B)
-    quantisation: as served by the upstream host - see eval/results/endpoints.json
+    api_model: deepseek/deepseek-r1-0528
+    ollama_tag: deepseek-r1:671b
+    parameters: 671B MoE (37B active)
+    quantisation: as served by the upstream host - see eval/results/endpoints.json (fp8 typical)
     licence: MIT
-    context_window: 131072
-    reasoning: always reasons; <think> text is separated before parsing
+    context_window: 163840
+    reasoning: always reasons; reasoning text is separated before parsing
     reasoning_control: false               # cannot be switched off; do not send a reasoning parameter
-    tokenizer: deepseek-ai/DeepSeek-R1-Distill-Qwen-14B
-    reference_price_usd_per_1m: {input: 0.15, output: 0.15}
-    routing:                               # few hosts serve this model; do not filter them out
-      allow_fallbacks: true
+    tokenizer: deepseek-ai/DeepSeek-R1-0528
+    reference_price_usd_per_1m: {input: 0.50, output: 2.15}
 
   gpt-oss-20b:
     family: OpenAI gpt-oss

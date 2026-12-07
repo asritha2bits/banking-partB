@@ -6,8 +6,8 @@ would actually get, including error cascades, and lets each stage run on a diffe
 per-prompt model assignment can be tested as a whole.
 
     python pipeline.py --model gpt-oss-20b                                   # one model for all stages
-    python pipeline.py --stage-models extractor=gpt-oss-20b,risk=qwen3-8b,validator=gpt-oss-20b,note=qwen3-8b
-    python pipeline.py --model qwen3-8b --cases GS-21,GS-22 --risk-version 1.0.0
+    python pipeline.py --stage-models extractor=gpt-oss-20b,risk=qwen3-14b,validator=gpt-oss-20b,note=qwen3-14b
+    python pipeline.py --model qwen3-14b --cases GS-21,GS-22 --risk-version 1.0.0
 
 Writes eval/results/<run_id>/pipeline__<label>.jsonl and pipeline_summary.json.
 A case whose stage output is still invalid after repair stops there and counts as a pipeline failure.

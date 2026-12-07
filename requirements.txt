@@ -6,3 +6,4 @@ tiktoken>=0.7
 tokenizers>=0.19
 huggingface_hub>=0.23
 pytest>=8.0
+markdown-it-py>=3.0          # report/build_pdf.py only

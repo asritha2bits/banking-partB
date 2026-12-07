@@ -10,6 +10,7 @@ Use `make_client(model)`; both clients expose the same .chat() signature.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import random
@@ -23,7 +24,10 @@ from typing import Any
 
 import yaml
 
-CONFIG_PATH = Path(__file__).resolve().parents[1] / "models" / "config.yaml"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+# MODELS_CONFIG selects another catalogue, e.g. models/config.local.yaml for the local Ollama stand-ins.
+CONFIG_PATH = (REPO_ROOT / os.environ["MODELS_CONFIG"]) if os.environ.get("MODELS_CONFIG") \
+    else REPO_ROOT / "models" / "config.yaml"
 THINK_RE = re.compile(r"<think>.*?</think>", re.S)
 
 
@@ -62,14 +66,19 @@ def make_client(model: str, config: dict[str, Any] | None = None):
 
 
 def _load_dotenv() -> None:
-    env = CONFIG_PATH.parents[1] / ".env"
+    env = REPO_ROOT / ".env"
     if not env.exists():
         return
-    for line in env.read_text(encoding="utf-8").splitlines():
+    # utf-8-sig: Windows editors (and PowerShell's Out-File) often write a BOM before the first key
+    for line in env.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            v = v.strip().strip('"').strip("'")
+            if v and not os.environ.get(k.strip()):  # an empty shell variable must not mask the .env value
+                os.environ[k.strip()] = v
 
 
 class OpenAICompatClient:
@@ -142,7 +151,7 @@ class OpenAICompatClient:
                     time.sleep(min(60, 2 ** attempt * 2) + random.random())
                     continue
                 raise RuntimeError(f"HTTP {e.code} from {self.base_url}: {detail}") from None
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
                 if attempt < self.max_retries:
                     time.sleep(min(60, 2 ** attempt * 2) + random.random())
                     continue
@@ -173,6 +182,8 @@ class OllamaClient:
         self.spec = cfg["models"][model]
         self.base_url = cfg["provider_defaults"]["base_url"].rstrip("/")
         self.timeout = cfg["provider_defaults"].get("request_timeout_s", 600)
+        # a local server under memory pressure can drop or stall a request; retry before giving up
+        self.max_retries = int(cfg["provider_defaults"].get("max_retries", 2))
 
     def chat(self, messages: list[dict[str, str]], params: dict[str, Any], variant: dict[str, Any],
              json_schema: dict[str, Any] | None = None) -> LLMResult:
@@ -190,14 +201,22 @@ class OllamaClient:
             body["format"] = json_schema  # grammar-constrained decoding
         elif fmt in ("json", "json_schema"):
             body["format"] = "json"
-        if "think" in variant:
+        if "think" in variant and self.spec.get("supports_thinking", True):
             body["think"] = variant["think"]
         req = urllib.request.Request(f"{self.base_url}/api/chat", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
-        t0 = time.perf_counter()
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            data = json.loads(r.read())
-        latency = time.perf_counter() - t0
+        for attempt in range(self.max_retries + 1):
+            t0 = time.perf_counter()
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    data = json.loads(r.read())
+                break
+            except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
+                if attempt < self.max_retries:
+                    time.sleep(min(60, 2 ** attempt * 5))
+                    continue
+                raise
+        latency = time.perf_counter() - t0  # latency of the successful attempt only
         msg = data.get("message", {})
         text = msg.get("content", "") or ""
         thinking = msg.get("thinking", "") or ""

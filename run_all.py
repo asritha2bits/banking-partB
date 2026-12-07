@@ -40,10 +40,12 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="cases per prompt x model (0 = all 24)")
     ap.add_argument("--no-pipeline", action="store_true")
     ap.add_argument("--skip-endpoints", action="store_true")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue an interrupted --run-id: finished cases are kept, the rest are run")
     a = ap.parse_args()
     run_id = a.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = ROOT / "eval" / "results" / run_id
-    lim = ["--limit", str(a.limit)] if a.limit else []
+    lim = (["--limit", str(a.limit)] if a.limit else []) + (["--resume"] if a.resume else [])
 
     if not a.skip_endpoints:
         sh("models/check_endpoints.py", check=False)  # informational; a failure must not block the run

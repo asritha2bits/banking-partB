@@ -1,6 +1,6 @@
 """Evaluation harness: one command per (model, prompt version), reproducible.
 
-    python eval/evaluate.py --model qwen3-8b --prompt kyc_risk_classifier --prompt-version 1.1.0
+    python eval/evaluate.py --model qwen3-14b --prompt kyc_risk_classifier --prompt-version 1.1.0
     python eval/evaluate.py --model all --prompt all              # every stage, every model, latest versions
 
 Each stage is teacher-forced: it receives the *gold* output of the stage before it, so an extraction
@@ -106,7 +106,9 @@ def salvage(text: str) -> str:
 
 def run_case(stage: str, case: dict, reg: PromptRegistry, client, version: str,
              model_name: str) -> dict[str, Any]:
-    rp = reg.render(stage, stage_input(stage, case), version=version, model=model_name)
+    # a stand-in model (config `variants_from`) reuses another model's prompt variant
+    variant_model = (getattr(client, "spec", None) or {}).get("variants_from") or model_name
+    rp = reg.render(stage, stage_input(stage, case), version=version, model=variant_model)
     schema = rp.output_model.model_json_schema()
     t0 = time.perf_counter()
     res = client.chat(rp.messages, rp.params, rp.variant, schema)
@@ -167,17 +169,31 @@ def git_commit() -> str:
 
 
 def evaluate(model_name: str, stage: str, version: str, cases: list[dict], reg: PromptRegistry,
-             cfg: dict, run_dir: Path) -> dict[str, Any]:
+             cfg: dict, run_dir: Path, resume: bool = False) -> dict[str, Any]:
     client = make_client(model_name, cfg)
     resolved = reg.resolve_version(stage, version)
     out_path = run_dir / f"{stage}@{resolved}__{model_name}.jsonl"
+    done: dict[str, dict] = {}
+    if resume and out_path.exists():  # keep finished cases; re-run transport errors and missing cases
+        for line in out_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if not r.get("error"):
+                    done[r["case_id"]] = r
     rows = []
     with out_path.open("w", encoding="utf-8") as f:
         for i, case in enumerate(cases, 1):
+            if case["case_id"] in done:
+                row = done[case["case_id"]]
+                rows.append(row)
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                print(f"  [{i:2}/{len(cases)}] {row['case_id']} kept from previous run", flush=True)
+                continue
             try:
                 row = run_case(stage, case, reg, client, resolved, model_name)
             except Exception as e:  # noqa: BLE001 - a transport error is logged as an invalid case, not a crash
-                row = {"case_id": case["case_id"], "stage": stage, "model": model_name, "prompt_version": resolved,
+                row = {"case_id": case["case_id"], "case_ref": case["input"]["case_ref"],
+                       "category": case["category"], "stage": stage, "model": model_name, "prompt_version": resolved,
                        "is_edge_or_adversarial": case["is_edge_or_adversarial"], "error": repr(e),
                        "first_pass": {"json_ok": False, "valid": False, "rule_violations": 0, "errors": [repr(e)]},
                        "repair": {"attempted": False}, "final_valid": False, "final_rule_violations": 0,
@@ -214,6 +230,8 @@ def main() -> None:
     ap.add_argument("--cases", default="", help="comma list of case ids (default: all golden cases)")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--run-id", default="")
+    ap.add_argument("--resume", action="store_true",
+                    help="reuse finished cases in an existing run folder; re-run errored or missing ones")
     a = ap.parse_args()
 
     cfg = load_config()
@@ -233,12 +251,13 @@ def main() -> None:
     manifest = {"run_id": run_id, "git_commit": git_commit(), "started_utc": datetime.now(timezone.utc).isoformat(),
                 "hardware": cfg["provider_defaults"]["hardware"], "provider": cfg["provider_defaults"]["provider"],
                 "python": platform.python_version(), "n_cases": len(cases), "models": models, "stages": stages,
-                "prompt_version_arg": a.prompt_version, "seed": 42, "temperature": 0.0}
+                "prompt_version_arg": a.prompt_version, "seed": 42, "temperature": 0.0,
+                "resumed": a.resume}
     summaries = []
     for m in models:
         for st in stages:
             print(f"== {st} @ {reg.resolve_version(st, a.prompt_version)} on {m} ({len(cases)} cases)", flush=True)
-            s = evaluate(m, st, a.prompt_version, cases, reg, cfg, run_dir)
+            s = evaluate(m, st, a.prompt_version, cases, reg, cfg, run_dir, resume=a.resume)
             summaries.append(s)
             print(json.dumps({k: v for k, v in s.items() if not isinstance(v, (dict, list))}, indent=1), flush=True)
     manifest["finished_utc"] = datetime.now(timezone.utc).isoformat()

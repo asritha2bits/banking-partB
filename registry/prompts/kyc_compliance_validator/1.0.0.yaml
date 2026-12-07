@@ -19,7 +19,15 @@ model_variants:
   qwen3-8b:
     think: false
     response_format: json_schema
+  qwen3-14b:
+    think: false
+    response_format: json_schema
   deepseek-r1-14b:
+    think: false
+    response_format: json
+    strip_think_tags: true
+    max_tokens: 3500
+  deepseek-r1:
     think: false
     response_format: json
     strip_think_tags: true

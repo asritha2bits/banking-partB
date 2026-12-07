@@ -28,6 +28,12 @@ Rebuild with `python data/build_golden_set.py` (deterministic; no randomness).
 - The bank, e-mail owners (`*@bankx.example`) and staff roles are fictional.
 
 ## Processing
+**What was actually run:** the committed results in `eval/results/final/` come from three hosted
+open-weight models on OpenRouter (`qwen/qwen3-14b`, `deepseek/deepseek-r1-0528`, `openai/gpt-oss-20b`;
+see `models/config.yaml`). Only the synthetic cases above were sent. An earlier, unfinished local run with
+two small Ollama models (`eval/results/final-local-partial/`) never left the author's laptop and is not
+used in the report.
+
 Inference runs on hosted open-weight endpoints through OpenRouter (see `models/config.yaml`), with
 routing restricted to hosts that do not retain or train on prompts (`data_collection: deny`) wherever
 a model has such a host. Only the synthetic cases above are sent; no real customer data is involved.
@@ -45,4 +51,7 @@ An AI coding assistant (Anthropic Claude, via Claude Code) helped write the code
 documentation. The author designed the use case and scenarios, reviewed every golden case and expected
 output against the SOP, ran all the evaluations, and is responsible for the content. No AI assistant was
 used as an evaluated model or as the LLM judge; those are only the open-weight models listed in
-`models/config.yaml`.
+`models/config.yaml` and `models/config.local.yaml`.
+Claude Code also set up the environment, added the local Ollama stand-in configuration
+(`models/config.local.yaml`, the `variants_from` / `supports_thinking` options), replaced the two models
+OpenRouter had retired, launched the evaluation runs and drafted the descriptive sections of the report.

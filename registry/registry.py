@@ -9,7 +9,7 @@ assembles with Jinja2; shared policy text lives in `_shared/` partials.
 
     from registry import PromptRegistry
     reg = PromptRegistry()
-    p = reg.render("kyc_risk_classifier", variables, version="^1.0", model="qwen3-8b")
+    p = reg.render("kyc_risk_classifier", variables, version="^1.0", model="qwen3-14b")
     p.messages  -> [{"role": "system", ...}, {"role": "user", ...}]
     p.params    -> default_params merged with the model variant
     p.output_model.model_validate_json(raw)
